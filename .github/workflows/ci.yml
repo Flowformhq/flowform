@@ -60,6 +60,11 @@ jobs:
       - name: Run PHPStan static analysis
         run: vendor/bin/phpstan analyse --no-progress
 
+      - name: Check the committed API spec is up to date
+        run: |
+          php artisan scribe:generate --no-interaction --force
+          git diff --exit-code -- public/docs/openapi.yaml public/docs/collection.json || (echo "API docs are stale: run php artisan scribe:generate and commit public/docs" && exit 1)
+
       - name: Production no-dev boot check
         run: |
           composer install --no-dev --prefer-dist --no-interaction --no-progress

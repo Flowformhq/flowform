@@ -24,7 +24,8 @@ use Illuminate\Validation\Rule;
  * @group Submissions
  *
  * Endpoints for creating and managing form submissions.
- * All endpoints require authentication via Bearer token.
+ * `/api/v1/submissions/*` and `/api/v1/forms/{uuid}/submissions` need a Bearer token; the `/api/v1/public/submissions/*`
+ * guest routes need none and only reach unowned drafts.
  */
 class SubmissionController extends Controller
 {
@@ -50,6 +51,7 @@ class SubmissionController extends Controller
      */
     public function forForm(string $uuid, Request $request): AnonymousResourceCollection
     {
+        // Query parameters (Scribe documents rules under this marker as query, not body, params)
         $validated = $request->validate([
             'since' => ['sometimes', 'nullable', 'date'],
             'status' => ['sometimes', 'nullable', 'string', Rule::in(['completed', 'draft', 'abandoned'])],
