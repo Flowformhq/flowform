@@ -75,3 +75,41 @@ test('every documented operation has a response example', function () {
 
     expect($withoutExample)->toBe([]);
 });
+
+test('every documented request body has an example', function () {
+    $withoutExample = [];
+
+    foreach (openApiOperations() as $key => $operation) {
+        foreach ($operation['requestBody']['content'] ?? [] as $content) {
+            $properties = $content['schema']['properties'] ?? [];
+            $hasExample = isset($content['example']) || isset($content['schema']['example'])
+                || array_filter($properties, fn (array $property): bool => array_key_exists('example', $property)) !== [];
+            if (! $hasExample) {
+                $withoutExample[] = $key;
+            }
+        }
+    }
+
+    expect($withoutExample)->toBe([]);
+});
+
+test('documented authentication matches each api/v1 route middleware', function () {
+    $operations = openApiOperations();
+    $mismatched = [];
+
+    foreach (Route::getRoutes()->getRoutes() as $route) {
+        if (! str_starts_with($route->uri(), 'api/v1/')) {
+            continue;
+        }
+        $requiresToken = in_array('auth:sanctum', $route->gatherMiddleware(), true);
+        foreach (array_diff($route->methods(), ['HEAD']) as $method) {
+            $key = $method.' /'.$route->uri();
+            $documentedPublic = ($operations[$key]['security'] ?? null) === [];
+            if ($requiresToken === $documentedPublic) {
+                $mismatched[] = $key;
+            }
+        }
+    }
+
+    expect($mismatched)->toBe([]);
+});

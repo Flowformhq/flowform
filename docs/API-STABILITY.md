@@ -46,11 +46,11 @@ The following endpoints are covered by this promise:
 | `/api/v1/forms/{slug}/by-slug` | GET | none | Stable |
 | `/api/v1/forms/{uuid}/schema` | GET | none | Stable |
 | `/api/v1/forms/{uuid}/submissions` | GET | `submissions:read` | Stable |
-| `/api/v1/public/submissions` | POST | none (guest drafts) | Stable |
-| `/api/v1/public/submissions/{uuid}` | GET, PATCH | none (guest's own drafts only) | Stable |
-| `/api/v1/public/submissions/{uuid}/values` | POST | none (guest's own drafts only) | Stable |
-| `/api/v1/public/submissions/{uuid}/advance`, `/retreat` | POST | none (guest's own drafts only) | Stable |
-| `/api/v1/public/submissions/{uuid}/conditions` | GET | none (guest's own drafts only) | Stable |
+| `/api/v1/public/submissions` | POST | none (creates an unowned draft) | Stable |
+| `/api/v1/public/submissions/{uuid}` | GET, PATCH | none (unowned drafts; the submission UUID is the access key) | Stable |
+| `/api/v1/public/submissions/{uuid}/values` | POST | none (unowned drafts; the submission UUID is the access key) | Stable |
+| `/api/v1/public/submissions/{uuid}/advance`, `/retreat` | POST | none (unowned drafts; the submission UUID is the access key) | Stable |
+| `/api/v1/public/submissions/{uuid}/conditions` | GET | none (unowned drafts; the submission UUID is the access key) | Stable |
 | `/api/v1/submissions` | POST | `submissions:write` | Stable |
 | `/api/v1/submissions/{uuid}` | GET | `submissions:read` | Stable |
 | `/api/v1/submissions/{uuid}` | PATCH | `submissions:write` | Stable |
@@ -64,15 +64,15 @@ The following endpoints are covered by this promise:
 | `/api/v1/mcp` | POST | per tool (see below) | Stable |
 
 ### Auth contract
-- Tokens are Laravel Sanctum bearer tokens (`Authorization: Bearer <token>`). Abilities: `forms:read`, `forms:write`, `submissions:read`, `submissions:write`, `webhooks:manage`; `["*"]` grants all. A missing ability returns `403`; an invalid or expired token returns `401`. Tokens may carry an expiry (`expires_at`).
-- MCP tools require: `list_forms` and `get_form_schema` → `forms:read`; `create_form` → `forms:write`; `submit_form` → `submissions:write`; `list_submissions` → `submissions:read`.
+- Tokens are Laravel Sanctum bearer tokens (`Authorization: Bearer <token>`). Abilities: `forms:read`, `forms:write`, `submissions:read`, `submissions:write`, `webhooks:manage`; `["*"]` grants all. A missing ability returns `403` (except on MCP, see below); an invalid or expired token returns `401`. Tokens may carry an expiry (`expires_at`).
+- MCP tools require: `list_forms` and `get_form_schema` → `forms:read`; `create_form` → `forms:write`; `submit_form` → `submissions:write`; `list_submissions` → `submissions:read`. Any valid token can call `/api/v1/mcp`; a tool call without the ability answers HTTP `200` with a JSON-RPC result carrying `isError: true`.
 
 ### Webhook contract
-Deliveries (legacy per-form `webhook_url` and REST-hook subscriptions) are `POST` JSON with:
-- `X-FlowForm-Signature`: HMAC-SHA256 of the raw body (legacy)
-- `X-FlowForm-Signature-256`: `t=<unix>,v1=<HMAC-SHA256 of "<t>.<raw body>">` (verify this one, and reject timestamps older than 5 minutes)
+Deliveries (legacy per-form `webhook_url` and REST-hook subscriptions) are `POST` JSON with the headers below. The two signature headers are sent whenever a signing secret exists: always for subscriptions (`whsec_...`, returned once on creation), and for legacy form webhooks only when the form has a webhook secret.
+- `X-FlowForm-Signature`: hex HMAC-SHA256 of the raw body (legacy)
+- `X-FlowForm-Signature-256`: `t=<unix>,v1=<hex HMAC-SHA256 of "<t>.<raw body>">` (verify this one, and reject timestamps older than 5 minutes)
 - `X-FlowForm-Delivery-Id` (stable per submission and subscription; use it for idempotency), `X-FlowForm-Event`, `X-FlowForm-Submission-Id`, `X-FlowForm-Timestamp`
-- Body: `{ "event", "subscription_id", "form": { "id", "name", "slug" }, "submission": { "id", "status", "submitted_at", "data", "meta" } }`. A `410 Gone` response deletes the subscription.
+- Body: `{ "event", "subscription_id", "form": { "id", "name", "slug" }, "submission": { "id", "status", "submitted_at", "data", "meta" } }`. All ids are UUIDs; `subscription_id` is `null` for legacy form webhooks. A `410 Gone` response deletes the subscription.
 
 ## Versioning strategy
 

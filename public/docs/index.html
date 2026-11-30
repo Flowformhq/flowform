@@ -25,12 +25,6 @@
                     body .content .javascript-example code { display: none; }
             </style>
 
-    <script>
-        var tryItOutBaseUrl = "https://forms.example.com";
-        var useCsrf = Boolean();
-        var csrfUrl = "/sanctum/csrf-cookie";
-    </script>
-    <script src="../docs/js/tryitout-5.9.0.js"></script>
 
     <script src="../docs/js/theme-default-5.9.0.js"></script>
 
@@ -272,8 +266,18 @@ fetch(url, {
     &quot;status&quot;: &quot;active&quot;,
     &quot;version&quot;: &quot;2026-v1.0&quot;,
     &quot;frameworks&quot;: {
-        &quot;gdpr&quot;: {
-            &quot;compliance_status&quot;: &quot;Compliant (Articles 15, 17, 20, 28, 32)&quot;
+        &quot;GDPR&quot;: {
+            &quot;compliance_status&quot;: &quot;Compliant (Articles 15, 17, 20, 28, 32)&quot;,
+            &quot;rights_supported&quot;: {
+                &quot;Right to Data Portability (Article 20)&quot;: &quot;/api/v1/compliance/gdpr/export&quot;
+            }
+        },
+        &quot;HIPAA&quot;: {
+            &quot;compliance_status&quot;: &quot;Safeguards Implemented (45 CFR &sect; 164.312)&quot;,
+            &quot;baa_available&quot;: true
+        },
+        &quot;SOC2&quot;: {
+            &quot;status&quot;: &quot;Security, Availability, and Confidentiality controls implemented&quot;
         }
     },
     &quot;subprocessors&quot;: [
@@ -310,23 +314,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-compliance-dpa', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-compliance-dpa"
-                    onclick="tryItOut('GETapi-v1-compliance-dpa');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-compliance-dpa"
-                    onclick="cancelTryOut('GETapi-v1-compliance-dpa');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-compliance-dpa"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
@@ -365,7 +352,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Exports the token user's account, forms, submissions received on their forms and submissions they made.
+<p>Exports the token user's account, forms (with steps, fields and conditions), submissions received on their forms
+and submissions they made, as a JSON attachment.
 Requires a token with every ability (or <code>["*"]</code>).</p>
 
 <span id="example-requests-GETapi-v1-compliance-gdpr-export">
@@ -410,15 +398,17 @@ fetch(url, {
         &quot;id&quot;: 1,
         &quot;name&quot;: &quot;Alice&quot;,
         &quot;email&quot;: &quot;alice@example.com&quot;,
-        &quot;plan&quot;: &quot;free&quot;
+        &quot;plan&quot;: &quot;free&quot;,
+        &quot;exported_at&quot;: &quot;2026-11-30T00:00:00+00:00&quot;
     },
-    &quot;exported_at&quot;: &quot;2026-11-30T00:00:00+00:00&quot;,
-    &quot;forms_exported&quot;: 1,
-    &quot;submissions_exported&quot;: 1,
     &quot;forms&quot;: [
         {
+            &quot;id&quot;: 1,
             &quot;uuid&quot;: &quot;9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c&quot;,
-            &quot;name&quot;: &quot;Contact&quot;
+            &quot;name&quot;: &quot;Contact&quot;,
+            &quot;slug&quot;: &quot;contact-us&quot;,
+            &quot;type&quot;: &quot;endpoint&quot;,
+            &quot;steps&quot;: []
         }
     ],
     &quot;submissions_received&quot;: [
@@ -479,23 +469,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-compliance-gdpr-export', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-compliance-gdpr-export"
-                    onclick="tryItOut('GETapi-v1-compliance-gdpr-export');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-compliance-gdpr-export"
-                    onclick="cancelTryOut('GETapi-v1-compliance-gdpr-export');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-compliance-gdpr-export"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
@@ -603,7 +576,22 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;status&quot;: &quot;success&quot;,
-    &quot;erased_submissions_count&quot;: 3
+    &quot;mode&quot;: &quot;data_subject_erasure&quot;,
+    &quot;email&quot;: &quot;bob@example.com&quot;,
+    &quot;erased_submissions_count&quot;: 3,
+    &quot;timestamp&quot;: &quot;2026-11-30T00:00:00+00:00&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, all submissions purged):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;status&quot;: &quot;success&quot;,
+    &quot;mode&quot;: &quot;purge_all_submissions&quot;,
+    &quot;erased_submissions_count&quot;: 42,
+    &quot;timestamp&quot;: &quot;2026-11-30T00:00:00+00:00&quot;
 }</code>
  </pre>
             <blockquote>
@@ -613,7 +601,19 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;status&quot;: &quot;success&quot;,
-    &quot;message&quot;: &quot;User account and all associated forms, submissions, and credentials have been permanently deleted.&quot;
+    &quot;mode&quot;: &quot;account_erased&quot;,
+    &quot;message&quot;: &quot;User account and all associated forms, submissions, and credentials have been permanently deleted.&quot;,
+    &quot;timestamp&quot;: &quot;2026-11-30T00:00:00+00:00&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (400, no erasure mode given):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;status&quot;: &quot;error&quot;,
+    &quot;message&quot;: &quot;Specify either email, purge_all_submissions=true, or delete_account=true.&quot;
 }</code>
  </pre>
             <blockquote>
@@ -660,23 +660,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-compliance-gdpr-erasure', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-compliance-gdpr-erasure"
-                    onclick="tryItOut('POSTapi-v1-compliance-gdpr-erasure');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-compliance-gdpr-erasure"
-                    onclick="cancelTryOut('POSTapi-v1-compliance-gdpr-erasure');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-compliance-gdpr-erasure"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
@@ -927,6 +910,16 @@ fetch(url, {
 }</code>
  </pre>
             <blockquote>
+            <p>Example response (422, captcha failed):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;error&quot;: &quot;Captcha verification failed.&quot;
+}</code>
+ </pre>
+            <blockquote>
             <p>Example response (422, upload rejected):</p>
         </blockquote>
                 <pre>
@@ -939,6 +932,16 @@ fetch(url, {
             &quot;The attachment field must be a file of type: pdf, png, jpg.&quot;
         ]
     }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (429, owner out of quota (metered instances)):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;error&quot;: &quot;Submission quota or credits exhausted for this form endpoint. Top up pay-as-you-go credits for as low as $1 at https://flowformhq.com.&quot;
 }</code>
  </pre>
     </span>
@@ -966,23 +969,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-f--slug-', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-f--slug-"
-                    onclick="tryItOut('POSTapi-v1-f--slug-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-f--slug-"
-                    onclick="cancelTryOut('POSTapi-v1-f--slug-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-f--slug-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
@@ -1110,7 +1096,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>Absolute redirect URL for the browser path; must match APP_URL, the form's Allowed Domains or FLOWFORM_ALLOWED_REDIRECT_HOSTS.</p>
+<p>Redirect URL for the browser path (alias <code>_redirect</code>): a relative path, or an absolute URL that must match APP_URL, the form's Allowed Domains or FLOWFORM_ALLOWED_REDIRECT_HOSTS.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>cf-turnstile-response</code></b>&nbsp;&nbsp;
@@ -1255,23 +1241,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-forms', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-forms"
-                    onclick="tryItOut('GETapi-v1-forms');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-forms"
-                    onclick="cancelTryOut('GETapi-v1-forms');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-forms"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
@@ -1448,23 +1417,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-forms--uuid--schema', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-forms--uuid--schema"
-                    onclick="tryItOut('GETapi-v1-forms--uuid--schema');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-forms--uuid--schema"
-                    onclick="cancelTryOut('GETapi-v1-forms--uuid--schema');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-forms--uuid--schema"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
@@ -1598,23 +1550,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-forms--slug--by-slug', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-forms--slug--by-slug"
-                    onclick="tryItOut('GETapi-v1-forms--slug--by-slug');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-forms--slug--by-slug"
-                    onclick="cancelTryOut('GETapi-v1-forms--slug--by-slug');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-forms--slug--by-slug"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
@@ -1749,23 +1684,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-forms--uuid-', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-forms--uuid-"
-                    onclick="tryItOut('GETapi-v1-forms--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-forms--uuid-"
-                    onclick="cancelTryOut('GETapi-v1-forms--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-forms--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
@@ -1821,9 +1739,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Model Context Protocol server for AI agents. Methods: <code>initialize</code>, <code>tools/list</code>, <code>tools/call</code>.
+<p>Model Context Protocol server for AI agents. Methods: <code>initialize</code>, <code>ping</code>, <code>tools/list</code>, <code>tools/call</code>.
 Tools and the abilities they need: <code>list_forms</code> and <code>get_form_schema</code> (<code>forms:read</code>), <code>create_form</code> (<code>forms:write</code>),
-<code>submit_form</code> (<code>submissions:write</code>), <code>list_submissions</code> (<code>submissions:read</code>).</p>
+<code>submit_form</code> (<code>submissions:write</code>), <code>list_submissions</code> (<code>submissions:read</code>). A tool call the token lacks the
+ability for, or that fails, still answers HTTP 200 with <code>result.isError: true</code>.</p>
 
 <span id="example-requests-POSTapi-v1-mcp">
 <blockquote>Example request:</blockquote>
@@ -1893,9 +1812,42 @@ fetch(url, {
         &quot;content&quot;: [
             {
                 &quot;type&quot;: &quot;text&quot;,
-                &quot;text&quot;: &quot;[{\&quot;uuid\&quot;:\&quot;9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\&quot;,\&quot;name\&quot;:\&quot;Contact\&quot;,\&quot;slug\&quot;:\&quot;contact-us\&quot;,\&quot;type\&quot;:\&quot;endpoint\&quot;}]&quot;
+                &quot;text&quot;: &quot;[{\&quot;uuid\&quot;:\&quot;9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\&quot;,\&quot;name\&quot;:\&quot;Contact\&quot;,\&quot;slug\&quot;:\&quot;contact-us\&quot;,\&quot;type\&quot;:\&quot;endpoint\&quot;,\&quot;endpoint\&quot;:\&quot;https://forms.example.com/f/contact-us\&quot;,\&quot;is_encrypted\&quot;:false,\&quot;has_webhook\&quot;:false,\&quot;created_at\&quot;:\&quot;2026-11-30T00:00:00.000000Z\&quot;}]&quot;
             }
         ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, tool call missing ability):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;jsonrpc&quot;: &quot;2.0&quot;,
+    &quot;id&quot;: 1,
+    &quot;result&quot;: {
+        &quot;content&quot;: [
+            {
+                &quot;type&quot;: &quot;text&quot;,
+                &quot;text&quot;: &quot;Error executing tool create_form: Token is missing the &#039;forms:write&#039; ability.&quot;
+            }
+        ],
+        &quot;isError&quot;: true
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (200, unknown method):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;jsonrpc&quot;: &quot;2.0&quot;,
+    &quot;id&quot;: 1,
+    &quot;error&quot;: {
+        &quot;code&quot;: -32601,
+        &quot;message&quot;: &quot;Method not found: tools/run&quot;
     }
 }</code>
  </pre>
@@ -1933,23 +1885,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-mcp', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-mcp"
-                    onclick="tryItOut('POSTapi-v1-mcp');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-mcp"
-                    onclick="cancelTryOut('POSTapi-v1-mcp');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-mcp"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
@@ -2082,12 +2017,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <h1 id="submissions">Submissions</h1>
 
     <p>Endpoints for creating and managing form submissions.
-All endpoints require authentication via Bearer token.</p>
+<code>/api/v1/submissions/*</code> and <code>/api/v1/forms/{uuid}/submissions</code> need a Bearer token; the <code>/api/v1/public/submissions/*</code>
+guest routes need none and only reach unowned drafts.</p>
 
                                 <h2 id="submissions-POSTapi-v1-public-submissions">Create a submission</h2>
 
 <p>
-<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 <p>Creates a new draft submission for the given form. The submission starts at step 1.</p>
@@ -2099,7 +2034,6 @@ All endpoints require authentication via Bearer token.</p>
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
     "https://forms.example.com/api/v1/public/submissions" \
-    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
@@ -2114,7 +2048,6 @@ All endpoints require authentication via Bearer token.</p>
 );
 
 const headers = {
-    "Authorization": "Bearer {YOUR_AUTH_KEY}",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -2180,48 +2113,19 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </span>
 <form id="form-POSTapi-v1-public-submissions" data-method="POST"
       data-path="api/v1/public/submissions"
-      data-authed="1"
+      data-authed="0"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-public-submissions', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-public-submissions"
-                    onclick="tryItOut('POSTapi-v1-public-submissions');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-public-submissions"
-                    onclick="cancelTryOut('POSTapi-v1-public-submissions');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-public-submissions"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
             <b><code>api/v1/public/submissions</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-public-submissions"
-               value="Bearer {YOUR_AUTH_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
-            </div>
                                 <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
@@ -2264,7 +2168,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <h2 id="submissions-GETapi-v1-public-submissions--uuid-">Get submission details</h2>
 
 <p>
-<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 <p>Returns a submission with its current field values as a key-value map (field_code → value).</p>
@@ -2276,7 +2179,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
     --get "https://forms.example.com/api/v1/public/submissions/a1b2c3d4-e5f6-7890-abcd-ef1234567890" \
-    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
@@ -2287,7 +2189,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
 );
 
 const headers = {
-    "Authorization": "Bearer {YOUR_AUTH_KEY}",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -2348,48 +2249,19 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </span>
 <form id="form-GETapi-v1-public-submissions--uuid-" data-method="GET"
       data-path="api/v1/public/submissions/{uuid}"
-      data-authed="1"
+      data-authed="0"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-public-submissions--uuid-', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-public-submissions--uuid-"
-                    onclick="tryItOut('GETapi-v1-public-submissions--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-public-submissions--uuid-"
-                    onclick="cancelTryOut('GETapi-v1-public-submissions--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-public-submissions--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
             <b><code>api/v1/public/submissions/{uuid}</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-public-submissions--uuid-"
-               value="Bearer {YOUR_AUTH_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
-            </div>
                                 <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
@@ -2432,7 +2304,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <h2 id="submissions-PATCHapi-v1-public-submissions--uuid-">Update submission</h2>
 
 <p>
-<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 <p>Updates the submission status and/or meta data.</p>
@@ -2444,7 +2315,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
     "https://forms.example.com/api/v1/public/submissions/a1b2c3d4-e5f6-7890-abcd-ef1234567890" \
-    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
@@ -2460,7 +2330,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
 );
 
 const headers = {
-    "Authorization": "Bearer {YOUR_AUTH_KEY}",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -2513,48 +2382,19 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </span>
 <form id="form-PATCHapi-v1-public-submissions--uuid-" data-method="PATCH"
       data-path="api/v1/public/submissions/{uuid}"
-      data-authed="1"
+      data-authed="0"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('PATCHapi-v1-public-submissions--uuid-', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-PATCHapi-v1-public-submissions--uuid-"
-                    onclick="tryItOut('PATCHapi-v1-public-submissions--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-PATCHapi-v1-public-submissions--uuid-"
-                    onclick="cancelTryOut('PATCHapi-v1-public-submissions--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-PATCHapi-v1-public-submissions--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-purple">PATCH</small>
             <b><code>api/v1/public/submissions/{uuid}</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Authorization" class="auth-value"               data-endpoint="PATCHapi-v1-public-submissions--uuid-"
-               value="Bearer {YOUR_AUTH_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
-            </div>
                                 <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
@@ -2622,7 +2462,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <h2 id="submissions-POSTapi-v1-public-submissions--uuid--values">Store field values</h2>
 
 <p>
-<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 <p>Upserts field values for a submission. If a value for a field already exists, it is updated.
@@ -2635,7 +2474,6 @@ Fields are identified by their <code>code</code> (not ID).</p>
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
     "https://forms.example.com/api/v1/public/submissions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/values" \
-    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
@@ -2652,7 +2490,6 @@ Fields are identified by their <code>code</code> (not ID).</p>
 );
 
 const headers = {
-    "Authorization": "Bearer {YOUR_AUTH_KEY}",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -2709,48 +2546,19 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </span>
 <form id="form-POSTapi-v1-public-submissions--uuid--values" data-method="POST"
       data-path="api/v1/public/submissions/{uuid}/values"
-      data-authed="1"
+      data-authed="0"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-public-submissions--uuid--values', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-public-submissions--uuid--values"
-                    onclick="tryItOut('POSTapi-v1-public-submissions--uuid--values');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-public-submissions--uuid--values"
-                    onclick="cancelTryOut('POSTapi-v1-public-submissions--uuid--values');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-public-submissions--uuid--values"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
             <b><code>api/v1/public/submissions/{uuid}/values</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-public-submissions--uuid--values"
-               value="Bearer {YOUR_AUTH_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
-            </div>
                                 <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
@@ -2830,7 +2638,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <h2 id="submissions-POSTapi-v1-public-submissions--uuid--advance">Advance step</h2>
 
 <p>
-<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 <p>Moves the submission to the next step. Returns 422 if already on the last step.</p>
@@ -2842,7 +2649,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
     "https://forms.example.com/api/v1/public/submissions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/advance" \
-    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
@@ -2853,7 +2659,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
 );
 
 const headers = {
-    "Authorization": "Bearer {YOUR_AUTH_KEY}",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -2903,48 +2708,19 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </span>
 <form id="form-POSTapi-v1-public-submissions--uuid--advance" data-method="POST"
       data-path="api/v1/public/submissions/{uuid}/advance"
-      data-authed="1"
+      data-authed="0"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-public-submissions--uuid--advance', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-public-submissions--uuid--advance"
-                    onclick="tryItOut('POSTapi-v1-public-submissions--uuid--advance');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-public-submissions--uuid--advance"
-                    onclick="cancelTryOut('POSTapi-v1-public-submissions--uuid--advance');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-public-submissions--uuid--advance"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
             <b><code>api/v1/public/submissions/{uuid}/advance</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-public-submissions--uuid--advance"
-               value="Bearer {YOUR_AUTH_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
-            </div>
                                 <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
@@ -2987,7 +2763,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <h2 id="submissions-POSTapi-v1-public-submissions--uuid--retreat">Retreat step</h2>
 
 <p>
-<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 <p>Moves the submission back to the previous step. Returns 422 if already on the first step.</p>
@@ -2999,7 +2774,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
     "https://forms.example.com/api/v1/public/submissions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/retreat" \
-    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
@@ -3010,7 +2784,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
 );
 
 const headers = {
-    "Authorization": "Bearer {YOUR_AUTH_KEY}",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -3060,48 +2833,19 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </span>
 <form id="form-POSTapi-v1-public-submissions--uuid--retreat" data-method="POST"
       data-path="api/v1/public/submissions/{uuid}/retreat"
-      data-authed="1"
+      data-authed="0"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-public-submissions--uuid--retreat', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-public-submissions--uuid--retreat"
-                    onclick="tryItOut('POSTapi-v1-public-submissions--uuid--retreat');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-public-submissions--uuid--retreat"
-                    onclick="cancelTryOut('POSTapi-v1-public-submissions--uuid--retreat');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-public-submissions--uuid--retreat"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
             <b><code>api/v1/public/submissions/{uuid}/retreat</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-public-submissions--uuid--retreat"
-               value="Bearer {YOUR_AUTH_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
-            </div>
                                 <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
@@ -3144,7 +2888,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
                     <h2 id="submissions-GETapi-v1-public-submissions--uuid--conditions">Evaluate conditions</h2>
 
 <p>
-<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 <p>Evaluates all field conditions for a submission based on its current values.
@@ -3157,7 +2900,6 @@ Returns the visibility and required state of each field.</p>
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
     --get "https://forms.example.com/api/v1/public/submissions/a1b2c3d4-e5f6-7890-abcd-ef1234567890/conditions" \
-    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
@@ -3168,7 +2910,6 @@ Returns the visibility and required state of each field.</p>
 );
 
 const headers = {
-    "Authorization": "Bearer {YOUR_AUTH_KEY}",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -3222,48 +2963,19 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </span>
 <form id="form-GETapi-v1-public-submissions--uuid--conditions" data-method="GET"
       data-path="api/v1/public/submissions/{uuid}/conditions"
-      data-authed="1"
+      data-authed="0"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
       onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-public-submissions--uuid--conditions', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-public-submissions--uuid--conditions"
-                    onclick="tryItOut('GETapi-v1-public-submissions--uuid--conditions');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-public-submissions--uuid--conditions"
-                    onclick="cancelTryOut('GETapi-v1-public-submissions--uuid--conditions');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-public-submissions--uuid--conditions"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
             <b><code>api/v1/public/submissions/{uuid}/conditions</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-public-submissions--uuid--conditions"
-               value="Bearer {YOUR_AUTH_KEY}"
-               data-component="header">
-    <br>
-<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
-            </div>
                                 <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
@@ -3440,23 +3152,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-forms--uuid--submissions', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-forms--uuid--submissions"
-                    onclick="tryItOut('GETapi-v1-forms--uuid--submissions');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-forms--uuid--submissions"
-                    onclick="cancelTryOut('GETapi-v1-forms--uuid--submissions');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-forms--uuid--submissions"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
@@ -3669,23 +3364,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-submissions--uuid-', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-submissions--uuid-"
-                    onclick="tryItOut('GETapi-v1-submissions--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-submissions--uuid-"
-                    onclick="cancelTryOut('GETapi-v1-submissions--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-submissions--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
@@ -3831,23 +3509,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-submissions--uuid--conditions', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-submissions--uuid--conditions"
-                    onclick="tryItOut('GETapi-v1-submissions--uuid--conditions');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-submissions--uuid--conditions"
-                    onclick="cancelTryOut('GETapi-v1-submissions--uuid--conditions');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-submissions--uuid--conditions"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
@@ -4008,23 +3669,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-submissions', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-submissions"
-                    onclick="tryItOut('POSTapi-v1-submissions');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-submissions"
-                    onclick="cancelTryOut('POSTapi-v1-submissions');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-submissions"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
@@ -4173,23 +3817,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('PATCHapi-v1-submissions--uuid-', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-PATCHapi-v1-submissions--uuid-"
-                    onclick="tryItOut('PATCHapi-v1-submissions--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-PATCHapi-v1-submissions--uuid-"
-                    onclick="cancelTryOut('PATCHapi-v1-submissions--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-PATCHapi-v1-submissions--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-purple">PATCH</small>
@@ -4369,23 +3996,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-submissions--uuid--values', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-submissions--uuid--values"
-                    onclick="tryItOut('POSTapi-v1-submissions--uuid--values');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-submissions--uuid--values"
-                    onclick="cancelTryOut('POSTapi-v1-submissions--uuid--values');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-submissions--uuid--values"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
@@ -4563,23 +4173,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-submissions--uuid--advance', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-submissions--uuid--advance"
-                    onclick="tryItOut('POSTapi-v1-submissions--uuid--advance');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-submissions--uuid--advance"
-                    onclick="cancelTryOut('POSTapi-v1-submissions--uuid--advance');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-submissions--uuid--advance"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
@@ -4720,23 +4313,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-submissions--uuid--retreat', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-submissions--uuid--retreat"
-                    onclick="tryItOut('POSTapi-v1-submissions--uuid--retreat');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-submissions--uuid--retreat"
-                    onclick="cancelTryOut('POSTapi-v1-submissions--uuid--retreat');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-submissions--uuid--retreat"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
@@ -4897,23 +4473,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-webhooks', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-webhooks"
-                    onclick="tryItOut('GETapi-v1-webhooks');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-webhooks"
-                    onclick="cancelTryOut('GETapi-v1-webhooks');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-webhooks"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
@@ -5082,23 +4641,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-webhooks', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-webhooks"
-                    onclick="tryItOut('POSTapi-v1-webhooks');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-webhooks"
-                    onclick="cancelTryOut('POSTapi-v1-webhooks');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-webhooks"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
@@ -5274,23 +4816,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
       onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-webhooks--uuid-', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-DELETEapi-v1-webhooks--uuid-"
-                    onclick="tryItOut('DELETEapi-v1-webhooks--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-DELETEapi-v1-webhooks--uuid-"
-                    onclick="cancelTryOut('DELETEapi-v1-webhooks--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-DELETEapi-v1-webhooks--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
             </h3>
             <p>
             <small class="badge badge-red">DELETE</small>

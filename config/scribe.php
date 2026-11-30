@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Scribe\AuthenticatedFromRouteMiddleware;
 use Knuckles\Scribe\Config\AuthIn;
 use Knuckles\Scribe\Config\Defaults;
 use Knuckles\Scribe\Extracting\Strategies;
@@ -101,9 +102,8 @@ return [
     ],
 
     'try_it_out' => [
-        // Add a Try It Out button to your endpoints so consumers can test endpoints right from their browser.
-        // Don't forget to enable CORS headers for your endpoints.
-        'enabled' => true,
+        // Off: static docs are built against the placeholder base_url, so requests would never reach this instance.
+        'enabled' => false,
 
         // The base URL to use in the API tester. Leave as null to be the same as the displayed URL (`scribe.base_url`).
         'base_url' => null,
@@ -230,6 +230,7 @@ return [
     'strategies' => [
         'metadata' => [
             ...Defaults::METADATA_STRATEGIES,
+            AuthenticatedFromRouteMiddleware::class,
         ],
         'headers' => [
             ...Defaults::HEADERS_STRATEGIES,

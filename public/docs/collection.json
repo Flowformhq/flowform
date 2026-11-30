@@ -50,7 +50,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"status\":\"active\",\"version\":\"2026-v1.0\",\"frameworks\":{\"gdpr\":{\"compliance_status\":\"Compliant (Articles 15, 17, 20, 28, 32)\"}},\"subprocessors\":[{\"name\":\"Cloudflare, Inc.\",\"role\":\"DDoS Mitigation & Edge Routing\",\"country\":\"Global\"}]}",
+                            "body": "{\"status\":\"active\",\"version\":\"2026-v1.0\",\"frameworks\":{\"GDPR\":{\"compliance_status\":\"Compliant (Articles 15, 17, 20, 28, 32)\",\"rights_supported\":{\"Right to Data Portability (Article 20)\":\"\/api\/v1\/compliance\/gdpr\/export\"}},\"HIPAA\":{\"compliance_status\":\"Safeguards Implemented (45 CFR \u00a7 164.312)\",\"baa_available\":true},\"SOC2\":{\"status\":\"Security, Availability, and Confidentiality controls implemented\"}},\"subprocessors\":[{\"name\":\"Cloudflare, Inc.\",\"role\":\"DDoS Mitigation & Edge Routing\",\"country\":\"Global\"}]}",
                             "name": "success"
                         }
                     ]
@@ -76,13 +76,13 @@
                             }
                         ],
                         "body": null,
-                        "description": "Exports the token user's account, forms, submissions received on their forms and submissions they made.\nRequires a token with every ability (or `[\"*\"]`)."
+                        "description": "Exports the token user's account, forms (with steps, fields and conditions), submissions received on their forms\nand submissions they made, as a JSON attachment.\nRequires a token with every ability (or `[\"*\"]`)."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"tenant\":{\"id\":1,\"name\":\"Alice\",\"email\":\"alice@example.com\",\"plan\":\"free\"},\"exported_at\":\"2026-11-30T00:00:00+00:00\",\"forms_exported\":1,\"submissions_exported\":1,\"forms\":[{\"uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\",\"name\":\"Contact\"}],\"submissions_received\":[{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"form_id\":1,\"status\":\"completed\",\"is_encrypted\":false,\"payload\":{\"email\":\"bob@example.com\"},\"created_at\":\"2026-11-30T00:00:00+00:00\"}],\"submissions_made\":[]}",
+                            "body": "{\"tenant\":{\"id\":1,\"name\":\"Alice\",\"email\":\"alice@example.com\",\"plan\":\"free\",\"exported_at\":\"2026-11-30T00:00:00+00:00\"},\"forms\":[{\"id\":1,\"uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\",\"name\":\"Contact\",\"slug\":\"contact-us\",\"type\":\"endpoint\",\"steps\":[]}],\"submissions_received\":[{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"form_id\":1,\"status\":\"completed\",\"is_encrypted\":false,\"payload\":{\"email\":\"bob@example.com\"},\"created_at\":\"2026-11-30T00:00:00+00:00\"}],\"submissions_made\":[]}",
                             "name": "success"
                         },
                         {
@@ -129,14 +129,26 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"status\":\"success\",\"erased_submissions_count\":3}",
+                            "body": "{\"status\":\"success\",\"mode\":\"data_subject_erasure\",\"email\":\"bob@example.com\",\"erased_submissions_count\":3,\"timestamp\":\"2026-11-30T00:00:00+00:00\"}",
                             "name": "subject erased"
                         },
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"status\":\"success\",\"message\":\"User account and all associated forms, submissions, and credentials have been permanently deleted.\"}",
+                            "body": "{\"status\":\"success\",\"mode\":\"purge_all_submissions\",\"erased_submissions_count\":42,\"timestamp\":\"2026-11-30T00:00:00+00:00\"}",
+                            "name": "all submissions purged"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"status\":\"success\",\"mode\":\"account_erased\",\"message\":\"User account and all associated forms, submissions, and credentials have been permanently deleted.\",\"timestamp\":\"2026-11-30T00:00:00+00:00\"}",
                             "name": "account deleted"
+                        },
+                        {
+                            "header": [],
+                            "code": 400,
+                            "body": "{\"status\":\"error\",\"message\":\"Specify either email, purge_all_submissions=true, or delete_account=true.\"}",
+                            "name": "no erasure mode given"
                         },
                         {
                             "header": [],
@@ -258,8 +270,20 @@
                         {
                             "header": [],
                             "code": 422,
+                            "body": "{\"success\":false,\"error\":\"Captcha verification failed.\"}",
+                            "name": "captcha failed"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
                             "body": "{\"success\":false,\"error\":\"File upload validation failed.\",\"errors\":{\"attachment\":[\"The attachment field must be a file of type: pdf, png, jpg.\"]}}",
                             "name": "upload rejected"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"success\":false,\"error\":\"Submission quota or credits exhausted for this form endpoint. Top up pay-as-you-go credits for as low as $1 at https:\/\/flowformhq.com.\"}",
+                            "name": "owner out of quota (metered instances)"
                         }
                     ]
                 }
@@ -506,14 +530,26 @@
                             "mode": "raw",
                             "raw": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools\\\/call\",\"params\":{\"name\":\"list_forms\",\"arguments\":{\"limit\":20}}}"
                         },
-                        "description": "Model Context Protocol server for AI agents. Methods: `initialize`, `tools\/list`, `tools\/call`.\nTools and the abilities they need: `list_forms` and `get_form_schema` (`forms:read`), `create_form` (`forms:write`),\n`submit_form` (`submissions:write`), `list_submissions` (`submissions:read`)."
+                        "description": "Model Context Protocol server for AI agents. Methods: `initialize`, `ping`, `tools\/list`, `tools\/call`.\nTools and the abilities they need: `list_forms` and `get_form_schema` (`forms:read`), `create_form` (`forms:write`),\n`submit_form` (`submissions:write`), `list_submissions` (`submissions:read`). A tool call the token lacks the\nability for, or that fails, still answers HTTP 200 with `result.isError: true`."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"[{\\\"uuid\\\":\\\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\\\",\\\"name\\\":\\\"Contact\\\",\\\"slug\\\":\\\"contact-us\\\",\\\"type\\\":\\\"endpoint\\\"}]\"}]}}",
+                            "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"[{\\\"uuid\\\":\\\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\\\",\\\"name\\\":\\\"Contact\\\",\\\"slug\\\":\\\"contact-us\\\",\\\"type\\\":\\\"endpoint\\\",\\\"endpoint\\\":\\\"https:\\\/\\\/forms.example.com\\\/f\\\/contact-us\\\",\\\"is_encrypted\\\":false,\\\"has_webhook\\\":false,\\\"created_at\\\":\\\"2026-11-30T00:00:00.000000Z\\\"}]\"}]}}",
                             "name": "tools\/call list_forms"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Error executing tool create_form: Token is missing the 'forms:write' ability.\"}],\"isError\":true}}",
+                            "name": "tool call missing ability"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601,\"message\":\"Method not found: tools\/run\"}}",
+                            "name": "unknown method"
                         },
                         {
                             "header": [],
@@ -527,7 +563,7 @@
         },
         {
             "name": "Submissions",
-            "description": "\nEndpoints for creating and managing form submissions.\nAll endpoints require authentication via Bearer token.",
+            "description": "\nEndpoints for creating and managing form submissions.\n`\/api\/v1\/submissions\/*` and `\/api\/v1\/forms\/{uuid}\/submissions` need a Bearer token; the `\/api\/v1\/public\/submissions\/*`\nguest routes need none and only reach unowned drafts.",
             "item": [
                 {
                     "name": "Create a submission",
@@ -553,7 +589,10 @@
                             "mode": "raw",
                             "raw": "{\"form_uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\"}"
                         },
-                        "description": "Creates a new draft submission for the given form. The submission starts at step 1."
+                        "description": "Creates a new draft submission for the given form. The submission starts at step 1.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -599,7 +638,10 @@
                             }
                         ],
                         "body": null,
-                        "description": "Returns a submission with its current field values as a key-value map (field_code \u2192 value)."
+                        "description": "Returns a submission with its current field values as a key-value map (field_code \u2192 value).",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -648,7 +690,10 @@
                             "mode": "raw",
                             "raw": "{\"status\":\"completed\",\"meta\":[]}"
                         },
-                        "description": "Updates the submission status and\/or meta data."
+                        "description": "Updates the submission status and\/or meta data.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -691,7 +736,10 @@
                             "mode": "raw",
                             "raw": "{\"values\":[\"architecto\"]}"
                         },
-                        "description": "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID)."
+                        "description": "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID).",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -731,7 +779,10 @@
                             }
                         ],
                         "body": null,
-                        "description": "Moves the submission to the next step. Returns 422 if already on the last step."
+                        "description": "Moves the submission to the next step. Returns 422 if already on the last step.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -777,7 +828,10 @@
                             }
                         ],
                         "body": null,
-                        "description": "Moves the submission back to the previous step. Returns 422 if already on the first step."
+                        "description": "Moves the submission back to the previous step. Returns 422 if already on the first step.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {
@@ -823,7 +877,10 @@
                             }
                         ],
                         "body": null,
-                        "description": "Evaluates all field conditions for a submission based on its current values.\nReturns the visibility and required state of each field."
+                        "description": "Evaluates all field conditions for a submission based on its current values.\nReturns the visibility and required state of each field.",
+                        "auth": {
+                            "type": "noauth"
+                        }
                     },
                     "response": [
                         {

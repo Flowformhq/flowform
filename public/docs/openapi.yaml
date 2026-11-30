@@ -21,7 +21,7 @@ tags:
     description: ''
   -
     name: Submissions
-    description: "\nEndpoints for creating and managing form submissions.\nAll endpoints require authentication via Bearer token."
+    description: "\nEndpoints for creating and managing form submissions.\n`/api/v1/submissions/*` and `/api/v1/forms/{uuid}/submissions` need a Bearer token; the `/api/v1/public/submissions/*`\nguest routes need none and only reach unowned drafts."
   -
     name: Webhooks
     description: "\nREST hook subscription management for automation integrations and custom apps.\nAll endpoints require authentication via a bearer token carrying the `webhooks:manage` ability."
@@ -52,8 +52,15 @@ paths:
                   status: active
                   version: 2026-v1.0
                   frameworks:
-                    gdpr:
+                    GDPR:
                       compliance_status: 'Compliant (Articles 15, 17, 20, 28, 32)'
+                      rights_supported:
+                        'Right to Data Portability (Article 20)': /api/v1/compliance/gdpr/export
+                    HIPAA:
+                      compliance_status: 'Safeguards Implemented (45 CFR § 164.312)'
+                      baa_available: true
+                    SOC2:
+                      status: 'Security, Availability, and Confidentiality controls implemented'
                   subprocessors:
                     -
                       name: 'Cloudflare, Inc.'
@@ -69,12 +76,33 @@ paths:
                   frameworks:
                     type: object
                     properties:
-                      gdpr:
+                      GDPR:
                         type: object
                         properties:
                           compliance_status:
                             type: string
                             example: 'Compliant (Articles 15, 17, 20, 28, 32)'
+                          rights_supported:
+                            type: object
+                            properties:
+                              'Right to Data Portability (Article 20)':
+                                type: string
+                                example: /api/v1/compliance/gdpr/export
+                      HIPAA:
+                        type: object
+                        properties:
+                          compliance_status:
+                            type: string
+                            example: 'Safeguards Implemented (45 CFR § 164.312)'
+                          baa_available:
+                            type: boolean
+                            example: true
+                      SOC2:
+                        type: object
+                        properties:
+                          status:
+                            type: string
+                            example: 'Security, Availability, and Confidentiality controls implemented'
                   subprocessors:
                     type: array
                     example:
@@ -101,7 +129,7 @@ paths:
     get:
       summary: 'Export my data (GDPR Art. 20)'
       operationId: exportMyDataGDPRArt20
-      description: "Exports the token user's account, forms, submissions received on their forms and submissions they made.\nRequires a token with every ability (or `[\"*\"]`)."
+      description: "Exports the token user's account, forms (with steps, fields and conditions), submissions received on their forms\nand submissions they made, as a JSON attachment.\nRequires a token with every ability (or `[\"*\"]`)."
       parameters: []
       responses:
         200:
@@ -116,13 +144,15 @@ paths:
                     name: Alice
                     email: alice@example.com
                     plan: free
-                  exported_at: '2026-11-30T00:00:00+00:00'
-                  forms_exported: 1
-                  submissions_exported: 1
+                    exported_at: '2026-11-30T00:00:00+00:00'
                   forms:
                     -
+                      id: 1
                       uuid: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
                       name: Contact
+                      slug: contact-us
+                      type: endpoint
+                      steps: []
                   submissions_received:
                     -
                       uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
@@ -149,30 +179,40 @@ paths:
                       plan:
                         type: string
                         example: free
-                  exported_at:
-                    type: string
-                    example: '2026-11-30T00:00:00+00:00'
-                  forms_exported:
-                    type: integer
-                    example: 1
-                  submissions_exported:
-                    type: integer
-                    example: 1
+                      exported_at:
+                        type: string
+                        example: '2026-11-30T00:00:00+00:00'
                   forms:
                     type: array
                     example:
                       -
+                        id: 1
                         uuid: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
                         name: Contact
+                        slug: contact-us
+                        type: endpoint
+                        steps: []
                     items:
                       type: object
                       properties:
+                        id:
+                          type: integer
+                          example: 1
                         uuid:
                           type: string
                           example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
                         name:
                           type: string
                           example: Contact
+                        slug:
+                          type: string
+                          example: contact-us
+                        type:
+                          type: string
+                          example: endpoint
+                        steps:
+                          type: array
+                          example: []
                   submissions_received:
                     type: array
                     example:
@@ -255,27 +295,84 @@ paths:
                     type: object
                     example:
                       status: success
+                      mode: data_subject_erasure
+                      email: bob@example.com
                       erased_submissions_count: 3
+                      timestamp: '2026-11-30T00:00:00+00:00'
                     properties:
                       status:
                         type: string
                         example: success
+                      mode:
+                        type: string
+                        example: data_subject_erasure
+                      email:
+                        type: string
+                        example: bob@example.com
                       erased_submissions_count:
                         type: integer
                         example: 3
+                      timestamp:
+                        type: string
+                        example: '2026-11-30T00:00:00+00:00'
+                  -
+                    description: 'all submissions purged'
+                    type: object
+                    example:
+                      status: success
+                      mode: purge_all_submissions
+                      erased_submissions_count: 42
+                      timestamp: '2026-11-30T00:00:00+00:00'
+                    properties:
+                      status:
+                        type: string
+                        example: success
+                      mode:
+                        type: string
+                        example: purge_all_submissions
+                      erased_submissions_count:
+                        type: integer
+                        example: 42
+                      timestamp:
+                        type: string
+                        example: '2026-11-30T00:00:00+00:00'
                   -
                     description: 'account deleted'
                     type: object
                     example:
                       status: success
+                      mode: account_erased
                       message: 'User account and all associated forms, submissions, and credentials have been permanently deleted.'
+                      timestamp: '2026-11-30T00:00:00+00:00'
                     properties:
                       status:
                         type: string
                         example: success
+                      mode:
+                        type: string
+                        example: account_erased
                       message:
                         type: string
                         example: 'User account and all associated forms, submissions, and credentials have been permanently deleted.'
+                      timestamp:
+                        type: string
+                        example: '2026-11-30T00:00:00+00:00'
+        400:
+          description: 'no erasure mode given'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  status: error
+                  message: 'Specify either email, purge_all_submissions=true, or delete_account=true.'
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: 'Specify either email, purge_all_submissions=true, or delete_account=true.'
         403:
           description: 'token lacks abilities'
           content:
@@ -488,6 +585,19 @@ paths:
                         type: string
                         example: 'Captcha verification token missing.'
                   -
+                    description: 'captcha failed'
+                    type: object
+                    example:
+                      success: false
+                      error: 'Captcha verification failed.'
+                    properties:
+                      success:
+                        type: boolean
+                        example: false
+                      error:
+                        type: string
+                        example: 'Captcha verification failed.'
+                  -
                     description: 'upload rejected'
                     type: object
                     example:
@@ -512,6 +622,22 @@ paths:
                               - 'The attachment field must be a file of type: pdf, png, jpg.'
                             items:
                               type: string
+        429:
+          description: 'owner out of quota (metered instances)'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: false
+                  error: 'Submission quota or credits exhausted for this form endpoint. Top up pay-as-you-go credits for as low as $1 at https://flowformhq.com.'
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: 'Submission quota or credits exhausted for this form endpoint. Top up pay-as-you-go credits for as low as $1 at https://flowformhq.com.'
       tags:
         - Endpoints
       requestBody:
@@ -535,7 +661,7 @@ paths:
                   example: architecto
                 _next:
                   type: string
-                  description: "Absolute redirect URL for the browser path; must match APP_URL, the form's Allowed Domains or FLOWFORM_ALLOWED_REDIRECT_HOSTS."
+                  description: "Redirect URL for the browser path (alias `_redirect`): a relative path, or an absolute URL that must match APP_URL, the form's Allowed Domains or FLOWFORM_ALLOWED_REDIRECT_HOSTS."
                   example: null
                 cf-turnstile-response:
                   type: string
@@ -1034,48 +1160,116 @@ paths:
     post:
       summary: 'MCP JSON-RPC endpoint'
       operationId: mCPJSONRPCEndpoint
-      description: "Model Context Protocol server for AI agents. Methods: `initialize`, `tools/list`, `tools/call`.\nTools and the abilities they need: `list_forms` and `get_form_schema` (`forms:read`), `create_form` (`forms:write`),\n`submit_form` (`submissions:write`), `list_submissions` (`submissions:read`)."
+      description: "Model Context Protocol server for AI agents. Methods: `initialize`, `ping`, `tools/list`, `tools/call`.\nTools and the abilities they need: `list_forms` and `get_form_schema` (`forms:read`), `create_form` (`forms:write`),\n`submit_form` (`submissions:write`), `list_submissions` (`submissions:read`). A tool call the token lacks the\nability for, or that fails, still answers HTTP 200 with `result.isError: true`."
       parameters: []
       responses:
         200:
-          description: 'tools/call list_forms'
+          description: ''
           content:
             application/json:
               schema:
-                type: object
-                example:
-                  jsonrpc: '2.0'
-                  id: 1
-                  result:
-                    content:
-                      -
-                        type: text
-                        text: '[{"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact","slug":"contact-us","type":"endpoint"}]'
-                properties:
-                  jsonrpc:
-                    type: string
-                    example: '2.0'
-                  id:
-                    type: integer
-                    example: 1
-                  result:
+                oneOf:
+                  -
+                    description: 'tools/call list_forms'
                     type: object
-                    properties:
-                      content:
-                        type: array
-                        example:
+                    example:
+                      jsonrpc: '2.0'
+                      id: 1
+                      result:
+                        content:
                           -
                             type: text
-                            text: '[{"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact","slug":"contact-us","type":"endpoint"}]'
-                        items:
-                          type: object
-                          properties:
-                            type:
-                              type: string
-                              example: text
-                            text:
-                              type: string
-                              example: '[{"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact","slug":"contact-us","type":"endpoint"}]'
+                            text: '[{"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact","slug":"contact-us","type":"endpoint","endpoint":"https://forms.example.com/f/contact-us","is_encrypted":false,"has_webhook":false,"created_at":"2026-11-30T00:00:00.000000Z"}]'
+                    properties:
+                      jsonrpc:
+                        type: string
+                        example: '2.0'
+                      id:
+                        type: integer
+                        example: 1
+                      result:
+                        type: object
+                        properties:
+                          content:
+                            type: array
+                            example:
+                              -
+                                type: text
+                                text: '[{"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact","slug":"contact-us","type":"endpoint","endpoint":"https://forms.example.com/f/contact-us","is_encrypted":false,"has_webhook":false,"created_at":"2026-11-30T00:00:00.000000Z"}]'
+                            items:
+                              type: object
+                              properties:
+                                type:
+                                  type: string
+                                  example: text
+                                text:
+                                  type: string
+                                  example: '[{"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact","slug":"contact-us","type":"endpoint","endpoint":"https://forms.example.com/f/contact-us","is_encrypted":false,"has_webhook":false,"created_at":"2026-11-30T00:00:00.000000Z"}]'
+                  -
+                    description: 'tool call missing ability'
+                    type: object
+                    example:
+                      jsonrpc: '2.0'
+                      id: 1
+                      result:
+                        content:
+                          -
+                            type: text
+                            text: "Error executing tool create_form: Token is missing the 'forms:write' ability."
+                        isError: true
+                    properties:
+                      jsonrpc:
+                        type: string
+                        example: '2.0'
+                      id:
+                        type: integer
+                        example: 1
+                      result:
+                        type: object
+                        properties:
+                          content:
+                            type: array
+                            example:
+                              -
+                                type: text
+                                text: "Error executing tool create_form: Token is missing the 'forms:write' ability."
+                            items:
+                              type: object
+                              properties:
+                                type:
+                                  type: string
+                                  example: text
+                                text:
+                                  type: string
+                                  example: "Error executing tool create_form: Token is missing the 'forms:write' ability."
+                          isError:
+                            type: boolean
+                            example: true
+                  -
+                    description: 'unknown method'
+                    type: object
+                    example:
+                      jsonrpc: '2.0'
+                      id: 1
+                      error:
+                        code: -32601
+                        message: 'Method not found: tools/run'
+                    properties:
+                      jsonrpc:
+                        type: string
+                        example: '2.0'
+                      id:
+                        type: integer
+                        example: 1
+                      error:
+                        type: object
+                        properties:
+                          code:
+                            type: integer
+                            example: -32601
+                          message:
+                            type: string
+                            example: 'Method not found: tools/run'
         401:
           description: unauthenticated
           content:
@@ -1214,6 +1408,7 @@ paths:
                   example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
               required:
                 - form_uuid
+      security: []
   '/api/v1/public/submissions/{uuid}':
     get:
       summary: 'Get submission details'
@@ -1284,6 +1479,7 @@ paths:
                     example: 'Not Found'
       tags:
         - Submissions
+      security: []
     patch:
       summary: 'Update submission'
       operationId: updateSubmission
@@ -1346,6 +1542,7 @@ paths:
                   example: []
                   properties: {  }
                   nullable: true
+      security: []
     parameters:
       -
         in: path
@@ -1425,6 +1622,7 @@ paths:
                     type: string
               required:
                 - values
+      security: []
     parameters:
       -
         in: path
@@ -1467,6 +1665,7 @@ paths:
                     example: 'Already on the last step.'
       tags:
         - Submissions
+      security: []
     parameters:
       -
         in: path
@@ -1509,6 +1708,7 @@ paths:
                     example: 'Already on the first step.'
       tags:
         - Submissions
+      security: []
     parameters:
       -
         in: path
@@ -1574,6 +1774,7 @@ paths:
                           example: true
       tags:
         - Submissions
+      security: []
     parameters:
       -
         in: path

@@ -23,7 +23,7 @@ class ComplianceController extends Controller
      *
      * @unauthenticated
      *
-     * @response 200 scenario="success" {"status":"active","version":"2026-v1.0","frameworks":{"gdpr":{"compliance_status":"Compliant (Articles 15, 17, 20, 28, 32)"}},"subprocessors":[{"name":"Cloudflare, Inc.","role":"DDoS Mitigation & Edge Routing","country":"Global"}]}
+     * @response 200 scenario="success" {"status":"active","version":"2026-v1.0","frameworks":{"GDPR":{"compliance_status":"Compliant (Articles 15, 17, 20, 28, 32)","rights_supported":{"Right to Data Portability (Article 20)":"/api/v1/compliance/gdpr/export"}},"HIPAA":{"compliance_status":"Safeguards Implemented (45 CFR § 164.312)","baa_available":true},"SOC2":{"status":"Security, Availability, and Confidentiality controls implemented"}},"subprocessors":[{"name":"Cloudflare, Inc.","role":"DDoS Mitigation & Edge Routing","country":"Global"}]}
      */
     public function dpa(): JsonResponse
     {
@@ -66,14 +66,15 @@ class ComplianceController extends Controller
     /**
      * Export my data (GDPR Art. 20)
      *
-     * Exports the token user's account, forms, submissions received on their forms and submissions they made.
+     * Exports the token user's account, forms (with steps, fields and conditions), submissions received on their forms
+     * and submissions they made, as a JSON attachment.
      * Requires a token with every ability (or `["*"]`).
      *
      * @group Compliance
      *
      * @authenticated
      *
-     * @response 200 scenario="success" {"tenant":{"id":1,"name":"Alice","email":"alice@example.com","plan":"free"},"exported_at":"2026-11-30T00:00:00+00:00","forms_exported":1,"submissions_exported":1,"forms":[{"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact"}],"submissions_received":[{"uuid":"a1b2c3d4-e5f6-7890-abcd-ef1234567890","form_id":1,"status":"completed","is_encrypted":false,"payload":{"email":"bob@example.com"},"created_at":"2026-11-30T00:00:00+00:00"}],"submissions_made":[]}
+     * @response 200 scenario="success" {"tenant":{"id":1,"name":"Alice","email":"alice@example.com","plan":"free","exported_at":"2026-11-30T00:00:00+00:00"},"forms":[{"id":1,"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact","slug":"contact-us","type":"endpoint","steps":[]}],"submissions_received":[{"uuid":"a1b2c3d4-e5f6-7890-abcd-ef1234567890","form_id":1,"status":"completed","is_encrypted":false,"payload":{"email":"bob@example.com"},"created_at":"2026-11-30T00:00:00+00:00"}],"submissions_made":[]}
      * @response 401 scenario="unauthenticated" {"message":"Unauthenticated."}
      * @response 403 scenario="token lacks abilities" {"message":"Invalid ability provided."}
      */
@@ -154,8 +155,10 @@ class ComplianceController extends Controller
      * @bodyParam delete_account boolean Permanently delete your account, forms and submissions. Example: false
      * @bodyParam confirm string Required when `delete_account` is true. Must be `DELETE`. Example: DELETE
      *
-     * @response 200 scenario="subject erased" {"status":"success","erased_submissions_count":3}
-     * @response 200 scenario="account deleted" {"status":"success","message":"User account and all associated forms, submissions, and credentials have been permanently deleted."}
+     * @response 200 scenario="subject erased" {"status":"success","mode":"data_subject_erasure","email":"bob@example.com","erased_submissions_count":3,"timestamp":"2026-11-30T00:00:00+00:00"}
+     * @response 200 scenario="all submissions purged" {"status":"success","mode":"purge_all_submissions","erased_submissions_count":42,"timestamp":"2026-11-30T00:00:00+00:00"}
+     * @response 200 scenario="account deleted" {"status":"success","mode":"account_erased","message":"User account and all associated forms, submissions, and credentials have been permanently deleted.","timestamp":"2026-11-30T00:00:00+00:00"}
+     * @response 400 scenario="no erasure mode given" {"status":"error","message":"Specify either email, purge_all_submissions=true, or delete_account=true."}
      * @response 422 scenario="missing confirmation" {"status":"error","message":"Please provide confirm=\"DELETE\" to proceed with irreversible account deletion."}
      * @response 403 scenario="token lacks abilities" {"message":"Invalid ability provided."}
      */

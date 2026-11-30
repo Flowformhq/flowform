@@ -43,7 +43,7 @@ class PublicEndpointController extends Controller
      * @bodyParam email string Any form field; field names are free-form. Example: alice@example.com
      * @bodyParam message string Any form field. Example: Hello from my site
      * @bodyParam _gotcha string Honeypot. Leave empty; a non-empty value silently discards the submission. Example:
-     * @bodyParam _next string Absolute redirect URL for the browser path; must match APP_URL, the form's Allowed Domains or FLOWFORM_ALLOWED_REDIRECT_HOSTS. No-example
+     * @bodyParam _next string Redirect URL for the browser path (alias `_redirect`): a relative path, or an absolute URL that must match APP_URL, the form's Allowed Domains or FLOWFORM_ALLOWED_REDIRECT_HOSTS. No-example
      * @bodyParam cf-turnstile-response string Turnstile token, required when the form has Turnstile enabled. No-example
      * @bodyParam h-captcha-response string hCaptcha token, required when the form has hCaptcha enabled. No-example
      *
@@ -54,7 +54,9 @@ class PublicEndpointController extends Controller
      * @response 403 scenario="invalid server secret" {"success":false,"error":"Invalid endpoint secret."}
      * @response 404 scenario="unknown or inactive form" {"success":false,"error":"Form endpoint not found or inactive."}
      * @response 422 scenario="captcha missing" {"success":false,"error":"Captcha verification token missing."}
+     * @response 422 scenario="captcha failed" {"success":false,"error":"Captcha verification failed."}
      * @response 422 scenario="upload rejected" {"success":false,"error":"File upload validation failed.","errors":{"attachment":["The attachment field must be a file of type: pdf, png, jpg."]}}
+     * @response 429 scenario="owner out of quota (metered instances)" {"success":false,"error":"Submission quota or credits exhausted for this form endpoint. Top up pay-as-you-go credits for as low as $1 at https://flowformhq.com."}
      */
     public function submit(Request $request, string $slug): JsonResponse|RedirectResponse
     {
