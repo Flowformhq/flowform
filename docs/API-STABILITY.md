@@ -1,6 +1,8 @@
 # FlowForm API Stability Promise
 
-**Last updated:** May 2026
+**Last updated:** November 2026 · **Spec version:** `1.0.0`
+
+The machine-readable contract is the OpenAPI spec committed at [`public/docs/openapi.yaml`](../public/docs/openapi.yaml), served by every instance at `/docs/openapi.yaml`, with HTML reference docs at `/docs/` and a Postman collection at `/docs/collection.json`. CI fails if a registered `api/v1` route is missing from the spec, or if the committed spec is stale.
 
 ## v1 Stable Endpoints
 
@@ -36,19 +38,41 @@ All endpoints under `GET /api/v1/*` are designated as **v1 stable**. This means:
 
 The following endpoints are covered by this promise:
 
-| Endpoint | Method | Status |
-|---|---|---|
-| `/api/v1/forms` | GET | Stable |
-| `/api/v1/forms/{uuid}` | GET | Stable |
-| `/api/v1/forms/{slug}/by-slug` | GET | Stable |
-| `/api/v1/forms/{uuid}/schema` | GET | Stable |
-| `/api/v1/submissions` | POST | Stable |
-| `/api/v1/submissions/{uuid}` | GET | Stable |
-| `/api/v1/submissions/{uuid}` | PATCH | Stable |
-| `/api/v1/submissions/{uuid}/values` | POST | Stable |
-| `/api/v1/submissions/{uuid}/advance` | POST | Stable |
-| `/api/v1/submissions/{uuid}/retreat` | POST | Stable |
-| `/api/v1/submissions/{uuid}/conditions` | GET | Stable |
+| Endpoint | Method | Auth | Status |
+|---|---|---|---|
+| `/api/v1/f/{slug}` | POST | none (optional `X-FlowForm-Secret`) | Stable |
+| `/api/v1/forms` | GET | none, or token with `forms:read` (lists your own forms) | Stable |
+| `/api/v1/forms/{uuid}` | GET | none | Stable |
+| `/api/v1/forms/{slug}/by-slug` | GET | none | Stable |
+| `/api/v1/forms/{uuid}/schema` | GET | none | Stable |
+| `/api/v1/forms/{uuid}/submissions` | GET | `submissions:read` | Stable |
+| `/api/v1/public/submissions` | POST | none (guest drafts) | Stable |
+| `/api/v1/public/submissions/{uuid}` | GET, PATCH | none (guest's own drafts only) | Stable |
+| `/api/v1/public/submissions/{uuid}/values` | POST | none (guest's own drafts only) | Stable |
+| `/api/v1/public/submissions/{uuid}/advance`, `/retreat` | POST | none (guest's own drafts only) | Stable |
+| `/api/v1/public/submissions/{uuid}/conditions` | GET | none (guest's own drafts only) | Stable |
+| `/api/v1/submissions` | POST | `submissions:write` | Stable |
+| `/api/v1/submissions/{uuid}` | GET | `submissions:read` | Stable |
+| `/api/v1/submissions/{uuid}` | PATCH | `submissions:write` | Stable |
+| `/api/v1/submissions/{uuid}/values`, `/advance`, `/retreat` | POST | `submissions:write` | Stable |
+| `/api/v1/submissions/{uuid}/conditions` | GET | `submissions:read` | Stable |
+| `/api/v1/webhooks` | GET, POST | `webhooks:manage` | Stable |
+| `/api/v1/webhooks/{uuid}` | DELETE | `webhooks:manage` | Stable |
+| `/api/v1/compliance/dpa` | GET | none | Stable |
+| `/api/v1/compliance/gdpr/export` | GET | every ability (or `*`) | Stable |
+| `/api/v1/compliance/gdpr/erasure` | POST | every ability (or `*`) | Stable |
+| `/api/v1/mcp` | POST | per tool (see below) | Stable |
+
+### Auth contract
+- Tokens are Laravel Sanctum bearer tokens (`Authorization: Bearer <token>`). Abilities: `forms:read`, `forms:write`, `submissions:read`, `submissions:write`, `webhooks:manage`; `["*"]` grants all. A missing ability returns `403`; an invalid or expired token returns `401`. Tokens may carry an expiry (`expires_at`).
+- MCP tools require: `list_forms` and `get_form_schema` → `forms:read`; `create_form` → `forms:write`; `submit_form` → `submissions:write`; `list_submissions` → `submissions:read`.
+
+### Webhook contract
+Deliveries (legacy per-form `webhook_url` and REST-hook subscriptions) are `POST` JSON with:
+- `X-FlowForm-Signature`: HMAC-SHA256 of the raw body (legacy)
+- `X-FlowForm-Signature-256`: `t=<unix>,v1=<HMAC-SHA256 of "<t>.<raw body>">` (verify this one, and reject timestamps older than 5 minutes)
+- `X-FlowForm-Delivery-Id` (stable per submission and subscription; use it for idempotency), `X-FlowForm-Event`, `X-FlowForm-Submission-Id`, `X-FlowForm-Timestamp`
+- Body: `{ "event", "subscription_id", "form": { "id", "name", "slug" }, "submission": { "id", "status", "submitted_at", "data", "meta" } }`. A `410 Gone` response deletes the subscription.
 
 ## Versioning strategy
 

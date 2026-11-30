@@ -39,7 +39,7 @@ return [
 
     // The base URL displayed in the docs.
     // If you're using `laravel` type, you can set this to a dynamic string, like '{{ config("app.tenant_url") }}' to get a dynamic base URL.
-    'base_url' => config('app.url'),
+    'base_url' => 'https://forms.example.com',
 
     // Routes to include in the docs
     'routes' => [
@@ -68,7 +68,7 @@ return [
     // - "static" will generate a static HTMl page in the /public/docs folder,
     // - "laravel" will generate the documentation as a Blade view, so you can add routing and authentication.
     // - "external_static" and "external_laravel" do the same as above, but pass the OpenAPI spec as a URL to an external UI template
-    'type' => 'laravel',
+    'type' => 'static',
 
     // See https://scribe.knuckles.wtf/laravel/reference/config#theme for supported options
     'theme' => 'default',
@@ -159,7 +159,9 @@ return [
         'enabled' => true,
 
         'overrides' => [
-            // 'info.version' => '2.0.0',
+            'info.version' => '1.0.0',
+            // Fixed so regenerating doesn't churn the committed collection.
+            'info._postman_id' => '5b0d3f0e-6f1c-4c2a-9a4e-f10f0f0f0001',
         ],
     ],
 
@@ -176,7 +178,7 @@ return [
         'version' => '3.0.3',
 
         'overrides' => [
-            // 'info.version' => '2.0.0',
+            'info.version' => '1.0.0',
         ],
 
         // Additional generators to use when generating the OpenAPI spec.
@@ -245,15 +247,11 @@ return [
         'bodyParameters' => [
             ...Defaults::BODY_PARAMETERS_STRATEGIES,
         ],
-        'responses' => configureStrategy(
+        // Response calls are disabled so generation never touches a database and output is reproducible;
+        // examples come from @response annotations.
+        'responses' => removeStrategies(
             Defaults::RESPONSES_STRATEGIES,
-            Strategies\Responses\ResponseCalls::withSettings(
-                only: ['GET *'],
-                // Recommended: disable debug mode in response calls to avoid error stack traces in responses
-                config: [
-                    'app.debug' => false,
-                ]
-            )
+            [Strategies\Responses\ResponseCalls::class],
         ),
         'responseFields' => [
             ...Defaults::RESPONSE_FIELDS_STRATEGIES,

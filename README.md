@@ -41,6 +41,8 @@ php artisan serve
 
 ## API Overview
 
+Full reference: `/docs/` on any instance, with the OpenAPI 1.0.0 spec at [`public/docs/openapi.yaml`](public/docs/openapi.yaml) (served at `/docs/openapi.yaml`). Stability promise and deprecation policy: [docs/API-STABILITY.md](docs/API-STABILITY.md).
+
 All endpoints are prefixed with `/api/v1/`.
 
 ### Forms (public, no auth required)

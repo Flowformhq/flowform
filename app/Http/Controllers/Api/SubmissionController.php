@@ -50,6 +50,7 @@ class SubmissionController extends Controller
      */
     public function forForm(string $uuid, Request $request): AnonymousResourceCollection
     {
+        // Query parameters (Scribe documents rules under this marker as query, not body, params)
         $validated = $request->validate([
             'since' => ['sometimes', 'nullable', 'date'],
             'status' => ['sometimes', 'nullable', 'string', Rule::in(['completed', 'draft', 'abandoned'])],

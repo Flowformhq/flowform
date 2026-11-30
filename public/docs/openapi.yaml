@@ -1,0 +1,2508 @@
+openapi: 3.0.3
+info:
+  title: 'FlowForm API Documentation'
+  description: 'Headless, API-first form and workflow engine for developers. API version: v1 (stable).'
+  version: 1.0.0
+servers:
+  -
+    url: 'https://forms.example.com'
+tags:
+  -
+    name: Compliance
+    description: ''
+  -
+    name: Endpoints
+    description: ''
+  -
+    name: Forms
+    description: "\nEndpoints for browsing active public forms, listing the authenticated owner's forms, and fetching form schemas."
+  -
+    name: MCP
+    description: ''
+  -
+    name: Submissions
+    description: "\nEndpoints for creating and managing form submissions.\nAll endpoints require authentication via Bearer token."
+  -
+    name: Webhooks
+    description: "\nREST hook subscription management for automation integrations and custom apps.\nAll endpoints require authentication via a bearer token carrying the `webhooks:manage` ability."
+components:
+  securitySchemes:
+    default:
+      type: http
+      scheme: bearer
+      description: 'Authenticate by sending a Bearer token in the <b>Authorization</b> header. Generate tokens via Laravel Sanctum: <code>$user->createToken("my-app")->plainTextToken</code>.'
+security:
+  -
+    default: []
+paths:
+  /api/v1/compliance/dpa:
+    get:
+      summary: 'Get DPA and compliance commitments'
+      operationId: getDPAAndComplianceCommitments
+      description: "Public summary of FlowForm's Data Processing Addendum, frameworks and subprocessors."
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  status: active
+                  version: 2026-v1.0
+                  frameworks:
+                    gdpr:
+                      compliance_status: 'Compliant (Articles 15, 17, 20, 28, 32)'
+                  subprocessors:
+                    -
+                      name: 'Cloudflare, Inc.'
+                      role: 'DDoS Mitigation & Edge Routing'
+                      country: Global
+                properties:
+                  status:
+                    type: string
+                    example: active
+                  version:
+                    type: string
+                    example: 2026-v1.0
+                  frameworks:
+                    type: object
+                    properties:
+                      gdpr:
+                        type: object
+                        properties:
+                          compliance_status:
+                            type: string
+                            example: 'Compliant (Articles 15, 17, 20, 28, 32)'
+                  subprocessors:
+                    type: array
+                    example:
+                      -
+                        name: 'Cloudflare, Inc.'
+                        role: 'DDoS Mitigation & Edge Routing'
+                        country: Global
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                          example: 'Cloudflare, Inc.'
+                        role:
+                          type: string
+                          example: 'DDoS Mitigation & Edge Routing'
+                        country:
+                          type: string
+                          example: Global
+      tags:
+        - Compliance
+      security: []
+  /api/v1/compliance/gdpr/export:
+    get:
+      summary: 'Export my data (GDPR Art. 20)'
+      operationId: exportMyDataGDPRArt20
+      description: "Exports the token user's account, forms, submissions received on their forms and submissions they made.\nRequires a token with every ability (or `[\"*\"]`)."
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  tenant:
+                    id: 1
+                    name: Alice
+                    email: alice@example.com
+                    plan: free
+                  exported_at: '2026-11-30T00:00:00+00:00'
+                  forms_exported: 1
+                  submissions_exported: 1
+                  forms:
+                    -
+                      uuid: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+                      name: Contact
+                  submissions_received:
+                    -
+                      uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      form_id: 1
+                      status: completed
+                      is_encrypted: false
+                      payload:
+                        email: bob@example.com
+                      created_at: '2026-11-30T00:00:00+00:00'
+                  submissions_made: []
+                properties:
+                  tenant:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                        example: Alice
+                      email:
+                        type: string
+                        example: alice@example.com
+                      plan:
+                        type: string
+                        example: free
+                  exported_at:
+                    type: string
+                    example: '2026-11-30T00:00:00+00:00'
+                  forms_exported:
+                    type: integer
+                    example: 1
+                  submissions_exported:
+                    type: integer
+                    example: 1
+                  forms:
+                    type: array
+                    example:
+                      -
+                        uuid: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+                        name: Contact
+                    items:
+                      type: object
+                      properties:
+                        uuid:
+                          type: string
+                          example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+                        name:
+                          type: string
+                          example: Contact
+                  submissions_received:
+                    type: array
+                    example:
+                      -
+                        uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                        form_id: 1
+                        status: completed
+                        is_encrypted: false
+                        payload:
+                          email: bob@example.com
+                        created_at: '2026-11-30T00:00:00+00:00'
+                    items:
+                      type: object
+                      properties:
+                        uuid:
+                          type: string
+                          example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                        form_id:
+                          type: integer
+                          example: 1
+                        status:
+                          type: string
+                          example: completed
+                        is_encrypted:
+                          type: boolean
+                          example: false
+                        payload:
+                          type: object
+                          properties:
+                            email:
+                              type: string
+                              example: bob@example.com
+                        created_at:
+                          type: string
+                          example: '2026-11-30T00:00:00+00:00'
+                  submissions_made:
+                    type: array
+                    example: []
+        401:
+          description: unauthenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: 'token lacks abilities'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Invalid ability provided.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Invalid ability provided.'
+      tags:
+        - Compliance
+  /api/v1/compliance/gdpr/erasure:
+    post:
+      summary: 'Erase data (GDPR Art. 17)'
+      operationId: eraseDataGDPRArt17
+      description: "Erases one data subject's submissions on your forms (`email`), all submissions on your forms\n(`purge_all_submissions`), or your whole account (`delete_account` with `confirm: \"DELETE\"`).\nSubmissions you made on other users' forms are unlinked, not deleted. Requires a token with every ability (or `[\"*\"]`)."
+      parameters: []
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'subject erased'
+                    type: object
+                    example:
+                      status: success
+                      erased_submissions_count: 3
+                    properties:
+                      status:
+                        type: string
+                        example: success
+                      erased_submissions_count:
+                        type: integer
+                        example: 3
+                  -
+                    description: 'account deleted'
+                    type: object
+                    example:
+                      status: success
+                      message: 'User account and all associated forms, submissions, and credentials have been permanently deleted.'
+                    properties:
+                      status:
+                        type: string
+                        example: success
+                      message:
+                        type: string
+                        example: 'User account and all associated forms, submissions, and credentials have been permanently deleted.'
+        403:
+          description: 'token lacks abilities'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Invalid ability provided.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Invalid ability provided.'
+        422:
+          description: 'missing confirmation'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  status: error
+                  message: 'Please provide confirm="DELETE" to proceed with irreversible account deletion.'
+                properties:
+                  status:
+                    type: string
+                    example: error
+                  message:
+                    type: string
+                    example: 'Please provide confirm="DELETE" to proceed with irreversible account deletion.'
+      tags:
+        - Compliance
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Erase submissions from this data subject on your forms.'
+                  example: bob@example.com
+                  nullable: true
+                purge_all_submissions:
+                  type: boolean
+                  description: 'Erase every submission received on your forms.'
+                  example: false
+                  nullable: true
+                delete_account:
+                  type: boolean
+                  description: 'Permanently delete your account, forms and submissions.'
+                  example: false
+                  nullable: true
+                confirm:
+                  type: string
+                  description: 'Required when `delete_account` is true. Must be `DELETE`.'
+                  example: DELETE
+  '/api/v1/f/{slug}':
+    post:
+      summary: 'Submit to a form endpoint'
+      operationId: submitToAFormEndpoint
+      description: "Accepts a submission for an endpoint-mode form (`type: endpoint`), identified by slug, UUID or access key.\nSend any field names you like; reserved control fields are stripped before storage.\n`POST /api/v1/f/{slug}` always answers with JSON. The browser path `POST /f/{slug}` (same handler) redirects\nto the form's Redirect URL or an allowed `_next` URL when the client doesn't ask for JSON."
+      parameters:
+        -
+          in: query
+          name: _source
+          description: 'Attribution tag stored in `meta.source` (lowercase letters, digits, dashes; max 64).'
+          example: astro
+          required: false
+          schema:
+            type: string
+            description: 'Attribution tag stored in `meta.source` (lowercase letters, digits, dashes; max 64).'
+            example: astro
+        -
+          in: query
+          name: _secret
+          description: "Per-form server secret, for server-to-server posts that can't send the `X-FlowForm-Secret` header."
+          example: null
+          required: false
+          schema:
+            type: string
+            description: "Per-form server secret, for server-to-server posts that can't send the `X-FlowForm-Secret` header."
+            example: null
+        -
+          in: header
+          name: X-FlowForm-Secret
+          description: ''
+          example: 'Per-form server secret (skips origin and captcha checks when valid). No-example'
+          schema:
+            type: string
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: stored
+                    type: object
+                    example:
+                      success: true
+                      message: 'Submission received'
+                      id: 22c7a46f-fca5-4ad8-8348-14ccd6fd7cb0
+                    properties:
+                      success:
+                        type: boolean
+                        example: true
+                      message:
+                        type: string
+                        example: 'Submission received'
+                      id:
+                        type: string
+                        example: 22c7a46f-fca5-4ad8-8348-14ccd6fd7cb0
+                  -
+                    description: 'honeypot filled (discarded)'
+                    type: object
+                    example:
+                      success: true
+                      message: 'Submission received'
+                      id: null
+                    properties:
+                      success:
+                        type: boolean
+                        example: true
+                      message:
+                        type: string
+                        example: 'Submission received'
+                      id:
+                        type: string
+                        example: null
+                        nullable: true
+        403:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'origin not allowed'
+                    type: object
+                    example:
+                      success: false
+                      error: 'Submissions are not permitted from this domain origin.'
+                    properties:
+                      success:
+                        type: boolean
+                        example: false
+                      error:
+                        type: string
+                        example: 'Submissions are not permitted from this domain origin.'
+                  -
+                    description: 'server secret required'
+                    type: object
+                    example:
+                      success: false
+                      error: 'Endpoint secret is required.'
+                    properties:
+                      success:
+                        type: boolean
+                        example: false
+                      error:
+                        type: string
+                        example: 'Endpoint secret is required.'
+                  -
+                    description: 'invalid server secret'
+                    type: object
+                    example:
+                      success: false
+                      error: 'Invalid endpoint secret.'
+                    properties:
+                      success:
+                        type: boolean
+                        example: false
+                      error:
+                        type: string
+                        example: 'Invalid endpoint secret.'
+        404:
+          description: 'unknown or inactive form'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  success: false
+                  error: 'Form endpoint not found or inactive.'
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  error:
+                    type: string
+                    example: 'Form endpoint not found or inactive.'
+        422:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'captcha missing'
+                    type: object
+                    example:
+                      success: false
+                      error: 'Captcha verification token missing.'
+                    properties:
+                      success:
+                        type: boolean
+                        example: false
+                      error:
+                        type: string
+                        example: 'Captcha verification token missing.'
+                  -
+                    description: 'upload rejected'
+                    type: object
+                    example:
+                      success: false
+                      error: 'File upload validation failed.'
+                      errors:
+                        attachment:
+                          - 'The attachment field must be a file of type: pdf, png, jpg.'
+                    properties:
+                      success:
+                        type: boolean
+                        example: false
+                      error:
+                        type: string
+                        example: 'File upload validation failed.'
+                      errors:
+                        type: object
+                        properties:
+                          attachment:
+                            type: array
+                            example:
+                              - 'The attachment field must be a file of type: pdf, png, jpg.'
+                            items:
+                              type: string
+      tags:
+        - Endpoints
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  description: 'Any form field; field names are free-form.'
+                  example: alice@example.com
+                message:
+                  type: string
+                  description: 'Any form field.'
+                  example: 'Hello from my site'
+                _gotcha:
+                  type: string
+                  description: 'Honeypot. Leave empty; a non-empty value silently discards the submission. Example:'
+                  example: architecto
+                _next:
+                  type: string
+                  description: "Absolute redirect URL for the browser path; must match APP_URL, the form's Allowed Domains or FLOWFORM_ALLOWED_REDIRECT_HOSTS."
+                  example: null
+                cf-turnstile-response:
+                  type: string
+                  description: 'Turnstile token, required when the form has Turnstile enabled.'
+                  example: null
+                h-captcha-response:
+                  type: string
+                  description: 'hCaptcha token, required when the form has hCaptcha enabled.'
+                  example: null
+      security: []
+    parameters:
+      -
+        in: path
+        name: slug
+        description: 'Form slug, UUID or access key.'
+        example: contact-us
+        required: true
+        schema:
+          type: string
+  /api/v1/forms:
+    get:
+      summary: 'List forms'
+      operationId: listForms
+      description: 'Returns active public forms when called without a bearer token, or all forms owned by the authenticated token user when called with a bearer token carrying the `forms:read` ability.'
+      parameters:
+        -
+          in: query
+          name: page
+          description: 'The page number.'
+          example: 1
+          required: false
+          schema:
+            type: integer
+            description: 'The page number.'
+            example: 1
+        -
+          in: query
+          name: per_page
+          description: 'Number of forms per page (1-100, default 15).'
+          example: 15
+          required: false
+          schema:
+            type: integer
+            description: 'Number of forms per page (1-100, default 15).'
+            example: 15
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      uuid: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+                      name: 'Contact Us'
+                      slug: contact-us
+                      description: 'A simple contact form'
+                      is_active: true
+                      version: 1
+                      created_at: '2026-04-08T00:00:00.000000Z'
+                  links: {  }
+                  meta:
+                    current_page: 1
+                    last_page: 1
+                    per_page: 15
+                    total: 1
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        uuid: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+                        name: 'Contact Us'
+                        slug: contact-us
+                        description: 'A simple contact form'
+                        is_active: true
+                        version: 1
+                        created_at: '2026-04-08T00:00:00.000000Z'
+                    items:
+                      type: object
+                      properties:
+                        uuid:
+                          type: string
+                          example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+                        name:
+                          type: string
+                          example: 'Contact Us'
+                        slug:
+                          type: string
+                          example: contact-us
+                        description:
+                          type: string
+                          example: 'A simple contact form'
+                        is_active:
+                          type: boolean
+                          example: true
+                        version:
+                          type: integer
+                          example: 1
+                        created_at:
+                          type: string
+                          example: '2026-04-08T00:00:00.000000Z'
+                  links:
+                    type: object
+                    properties: {  }
+                  meta:
+                    type: object
+                    properties:
+                      current_page:
+                        type: integer
+                        example: 1
+                      last_page:
+                        type: integer
+                        example: 1
+                      per_page:
+                        type: integer
+                        example: 15
+                      total:
+                        type: integer
+                        example: 1
+        401:
+          description: 'invalid token'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+        403:
+          description: 'missing forms:read ability'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Invalid ability provided.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Invalid ability provided.'
+      tags:
+        - Forms
+      security: []
+  '/api/v1/forms/{uuid}/schema':
+    get:
+      summary: 'Get form schema'
+      operationId: getFormSchema
+      description: "Returns the complete form schema including steps, fields, field types, options, conditions, and entities.\nThis is the primary endpoint for rendering a form on the frontend.\nOnly active forms are served; inactive forms return 404."
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    uuid: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+                    name: 'Contact Us'
+                    slug: contact-us
+                    description: 'A simple contact form'
+                    is_active: true
+                    version: 1
+                    created_at: '2026-04-08T00:00:00.000000Z'
+                    steps:
+                      -
+                        id: 1
+                        step_number: 1
+                        title: 'Step 1'
+                        description: null
+                        is_visible: true
+                        meta: null
+                        fields:
+                          -
+                            id: 1
+                            code: email
+                            label: Email
+                            placeholder: null
+                            description: null
+                            is_required: true
+                            is_repeatable: false
+                            order: 1
+                            field_type:
+                              name: text
+                              component: text-input
+                            options: []
+                            conditions: []
+                    entities: []
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                        example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+                      name:
+                        type: string
+                        example: 'Contact Us'
+                      slug:
+                        type: string
+                        example: contact-us
+                      description:
+                        type: string
+                        example: 'A simple contact form'
+                      is_active:
+                        type: boolean
+                        example: true
+                      version:
+                        type: integer
+                        example: 1
+                      created_at:
+                        type: string
+                        example: '2026-04-08T00:00:00.000000Z'
+                      steps:
+                        type: array
+                        example:
+                          -
+                            id: 1
+                            step_number: 1
+                            title: 'Step 1'
+                            description: null
+                            is_visible: true
+                            meta: null
+                            fields:
+                              -
+                                id: 1
+                                code: email
+                                label: Email
+                                placeholder: null
+                                description: null
+                                is_required: true
+                                is_repeatable: false
+                                order: 1
+                                field_type:
+                                  name: text
+                                  component: text-input
+                                options: []
+                                conditions: []
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 1
+                            step_number:
+                              type: integer
+                              example: 1
+                            title:
+                              type: string
+                              example: 'Step 1'
+                            description:
+                              type: string
+                              example: null
+                              nullable: true
+                            is_visible:
+                              type: boolean
+                              example: true
+                            meta:
+                              type: string
+                              example: null
+                              nullable: true
+                            fields:
+                              type: array
+                              example:
+                                -
+                                  id: 1
+                                  code: email
+                                  label: Email
+                                  placeholder: null
+                                  description: null
+                                  is_required: true
+                                  is_repeatable: false
+                                  order: 1
+                                  field_type:
+                                    name: text
+                                    component: text-input
+                                  options: []
+                                  conditions: []
+                              items:
+                                type: object
+                                properties:
+                                  id:
+                                    type: integer
+                                    example: 1
+                                  code:
+                                    type: string
+                                    example: email
+                                  label:
+                                    type: string
+                                    example: Email
+                                  placeholder:
+                                    type: string
+                                    example: null
+                                    nullable: true
+                                  description:
+                                    type: string
+                                    example: null
+                                    nullable: true
+                                  is_required:
+                                    type: boolean
+                                    example: true
+                                  is_repeatable:
+                                    type: boolean
+                                    example: false
+                                  order:
+                                    type: integer
+                                    example: 1
+                                  field_type:
+                                    type: object
+                                    properties:
+                                      name: { type: string, example: text }
+                                      component: { type: string, example: text-input }
+                                  options:
+                                    type: array
+                                    example: []
+                                  conditions:
+                                    type: array
+                                    example: []
+                      entities:
+                        type: array
+                        example: []
+        404:
+          description: 'not found'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - Forms
+      security: []
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the form.'
+        example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+        required: true
+        schema:
+          type: string
+  '/api/v1/forms/{slug}/by-slug':
+    get:
+      summary: 'Get form by slug'
+      operationId: getFormBySlug
+      description: 'Returns a single active form identified by its slug.'
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    uuid: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+                    name: 'Contact Us'
+                    slug: contact-us
+                    description: 'A simple contact form'
+                    is_active: true
+                    version: 1
+                    created_at: '2026-04-08T00:00:00.000000Z'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                        example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+                      name:
+                        type: string
+                        example: 'Contact Us'
+                      slug:
+                        type: string
+                        example: contact-us
+                      description:
+                        type: string
+                        example: 'A simple contact form'
+                      is_active:
+                        type: boolean
+                        example: true
+                      version:
+                        type: integer
+                        example: 1
+                      created_at:
+                        type: string
+                        example: '2026-04-08T00:00:00.000000Z'
+        404:
+          description: 'not found'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - Forms
+      security: []
+    parameters:
+      -
+        in: path
+        name: slug
+        description: 'The slug of the form.'
+        example: contact-us
+        required: true
+        schema:
+          type: string
+  '/api/v1/forms/{uuid}':
+    get:
+      summary: 'Get form by UUID'
+      operationId: getFormByUUID
+      description: "Returns a single active form identified by its UUID.\nInactive forms return 404."
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    uuid: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+                    name: 'Contact Us'
+                    slug: contact-us
+                    description: 'A simple contact form'
+                    is_active: true
+                    version: 1
+                    created_at: '2026-04-08T00:00:00.000000Z'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                        example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+                      name:
+                        type: string
+                        example: 'Contact Us'
+                      slug:
+                        type: string
+                        example: contact-us
+                      description:
+                        type: string
+                        example: 'A simple contact form'
+                      is_active:
+                        type: boolean
+                        example: true
+                      version:
+                        type: integer
+                        example: 1
+                      created_at:
+                        type: string
+                        example: '2026-04-08T00:00:00.000000Z'
+        404:
+          description: 'not found'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - Forms
+      security: []
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the form.'
+        example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+        required: true
+        schema:
+          type: string
+  /api/v1/mcp:
+    post:
+      summary: 'MCP JSON-RPC endpoint'
+      operationId: mCPJSONRPCEndpoint
+      description: "Model Context Protocol server for AI agents. Methods: `initialize`, `tools/list`, `tools/call`.\nTools and the abilities they need: `list_forms` and `get_form_schema` (`forms:read`), `create_form` (`forms:write`),\n`submit_form` (`submissions:write`), `list_submissions` (`submissions:read`)."
+      parameters: []
+      responses:
+        200:
+          description: 'tools/call list_forms'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  jsonrpc: '2.0'
+                  id: 1
+                  result:
+                    content:
+                      -
+                        type: text
+                        text: '[{"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact","slug":"contact-us","type":"endpoint"}]'
+                properties:
+                  jsonrpc:
+                    type: string
+                    example: '2.0'
+                  id:
+                    type: integer
+                    example: 1
+                  result:
+                    type: object
+                    properties:
+                      content:
+                        type: array
+                        example:
+                          -
+                            type: text
+                            text: '[{"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact","slug":"contact-us","type":"endpoint"}]'
+                        items:
+                          type: object
+                          properties:
+                            type:
+                              type: string
+                              example: text
+                            text:
+                              type: string
+                              example: '[{"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact","slug":"contact-us","type":"endpoint"}]'
+        401:
+          description: unauthenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: Unauthenticated.
+                properties:
+                  message:
+                    type: string
+                    example: Unauthenticated.
+      tags:
+        - MCP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                jsonrpc:
+                  type: string
+                  description: 'Always `2.0`.'
+                  example: '2.0'
+                id:
+                  type: integer
+                  description: 'Request id, echoed in the response.'
+                  example: 1
+                method:
+                  type: string
+                  description: 'JSON-RPC method.'
+                  example: tools/call
+                params:
+                  type: object
+                  description: 'Method parameters. For `tools/call`: `name` and `arguments`.'
+                  example: []
+                  properties:
+                    name:
+                      type: string
+                      description: 'Tool name.'
+                      example: list_forms
+                    arguments:
+                      type: object
+                      description: 'Tool arguments.'
+                      example: []
+                      properties:
+                        limit:
+                          type: integer
+                          description: ''
+                          example: 20
+              required:
+                - jsonrpc
+                - id
+                - method
+  /api/v1/public/submissions:
+    post:
+      summary: 'Create a submission'
+      operationId: createASubmission
+      description: 'Creates a new draft submission for the given form. The submission starts at step 1.'
+      parameters: []
+      responses:
+        201:
+          description: created
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    status: draft
+                    current_step: 1
+                    progress_percentage: 0
+                    meta: null
+                    created_at: '2026-04-08T00:00:00.000000Z'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      status:
+                        type: string
+                        example: draft
+                      current_step:
+                        type: integer
+                        example: 1
+                      progress_percentage:
+                        type: integer
+                        example: 0
+                      meta:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-08T00:00:00.000000Z'
+        422:
+          description: 'invalid form'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The selected form uuid is invalid.'
+                  errors:
+                    form_uuid:
+                      - 'The selected form uuid is invalid.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The selected form uuid is invalid.'
+                  errors:
+                    type: object
+                    properties:
+                      form_uuid:
+                        type: array
+                        example:
+                          - 'The selected form uuid is invalid.'
+                        items:
+                          type: string
+      tags:
+        - Submissions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                form_uuid:
+                  type: string
+                  description: 'The UUID of the form to submit against.'
+                  example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+              required:
+                - form_uuid
+  '/api/v1/public/submissions/{uuid}':
+    get:
+      summary: 'Get submission details'
+      operationId: getSubmissionDetails
+      description: 'Returns a submission with its current field values as a key-value map (field_code → value).'
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    status: draft
+                    current_step: 1
+                    progress_percentage: 0
+                    meta: null
+                    created_at: '2026-04-08T00:00:00.000000Z'
+                    values:
+                      email: user@example.com
+                      name: Alice
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      status:
+                        type: string
+                        example: draft
+                      current_step:
+                        type: integer
+                        example: 1
+                      progress_percentage:
+                        type: integer
+                        example: 0
+                      meta:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-08T00:00:00.000000Z'
+                      values:
+                        type: object
+                        properties:
+                          email:
+                            type: string
+                            example: user@example.com
+                          name:
+                            type: string
+                            example: Alice
+        404:
+          description: 'not found'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - Submissions
+    patch:
+      summary: 'Update submission'
+      operationId: updateSubmission
+      description: 'Updates the submission status and/or meta data.'
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    status: completed
+                    current_step: 1
+                    progress_percentage: 100
+                    meta: null
+                    created_at: '2026-04-08T00:00:00.000000Z'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      status:
+                        type: string
+                        example: completed
+                      current_step:
+                        type: integer
+                        example: 1
+                      progress_percentage:
+                        type: integer
+                        example: 100
+                      meta:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-08T00:00:00.000000Z'
+      tags:
+        - Submissions
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  description: 'The submission status. Must be one of: draft, completed, abandoned.'
+                  example: completed
+                meta:
+                  type: object
+                  description: 'Optional metadata to attach to the submission.'
+                  example: []
+                  properties: {  }
+                  nullable: true
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the submission.'
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        required: true
+        schema:
+          type: string
+  '/api/v1/public/submissions/{uuid}/values':
+    post:
+      summary: 'Store field values'
+      operationId: storeFieldValues
+      description: "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID)."
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    status: draft
+                    current_step: 1
+                    progress_percentage: 0
+                    meta: null
+                    created_at: '2026-04-08T00:00:00.000000Z'
+                    values:
+                      email: user@example.com
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      status:
+                        type: string
+                        example: draft
+                      current_step:
+                        type: integer
+                        example: 1
+                      progress_percentage:
+                        type: integer
+                        example: 0
+                      meta:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-08T00:00:00.000000Z'
+                      values:
+                        type: object
+                        properties:
+                          email:
+                            type: string
+                            example: user@example.com
+      tags:
+        - Submissions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                values:
+                  type: array
+                  description: 'Array of field values to store.'
+                  example:
+                    - architecto
+                  items:
+                    type: string
+              required:
+                - values
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the submission.'
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        required: true
+        schema:
+          type: string
+  '/api/v1/public/submissions/{uuid}/advance':
+    post:
+      summary: 'Advance step'
+      operationId: advanceStep
+      description: 'Moves the submission to the next step. Returns 422 if already on the last step.'
+      parameters: []
+      responses:
+        200:
+          description: advanced
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  current_step: 2
+                properties:
+                  current_step:
+                    type: integer
+                    example: 2
+        422:
+          description: 'last step'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Already on the last step.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Already on the last step.'
+      tags:
+        - Submissions
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the submission.'
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        required: true
+        schema:
+          type: string
+  '/api/v1/public/submissions/{uuid}/retreat':
+    post:
+      summary: 'Retreat step'
+      operationId: retreatStep
+      description: 'Moves the submission back to the previous step. Returns 422 if already on the first step.'
+      parameters: []
+      responses:
+        200:
+          description: retreated
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  current_step: 1
+                properties:
+                  current_step:
+                    type: integer
+                    example: 1
+        422:
+          description: 'first step'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Already on the first step.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Already on the first step.'
+      tags:
+        - Submissions
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the submission.'
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        required: true
+        schema:
+          type: string
+  '/api/v1/public/submissions/{uuid}/conditions':
+    get:
+      summary: 'Evaluate conditions'
+      operationId: evaluateConditions
+      description: "Evaluates all field conditions for a submission based on its current values.\nReturns the visibility and required state of each field."
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      field_id: 1
+                      field_code: email
+                      is_visible: true
+                      is_required: true
+                    -
+                      field_id: 2
+                      field_code: company
+                      is_visible: false
+                      is_required: false
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        field_id: 1
+                        field_code: email
+                        is_visible: true
+                        is_required: true
+                      -
+                        field_id: 2
+                        field_code: company
+                        is_visible: false
+                        is_required: false
+                    items:
+                      type: object
+                      properties:
+                        field_id:
+                          type: integer
+                          example: 1
+                        field_code:
+                          type: string
+                          example: email
+                        is_visible:
+                          type: boolean
+                          example: true
+                        is_required:
+                          type: boolean
+                          example: true
+      tags:
+        - Submissions
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the submission.'
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        required: true
+        schema:
+          type: string
+  '/api/v1/forms/{uuid}/submissions':
+    get:
+      summary: 'List submissions for a form'
+      operationId: listSubmissionsForAForm
+      description: 'Returns cursor-paginated submissions for a form owned by the authenticated token user, ordered newest first (`id desc`). Requires the `submissions:read` ability.'
+      parameters:
+        -
+          in: query
+          name: since
+          description: 'ISO-8601 timestamp; returns submissions created strictly after this timestamp.'
+          example: '2026-11-26T00:00:00Z'
+          required: false
+          schema:
+            type: string
+            description: 'ISO-8601 timestamp; returns submissions created strictly after this timestamp.'
+            example: '2026-11-26T00:00:00Z'
+            nullable: true
+        -
+          in: query
+          name: status
+          description: 'Filter submissions by status (`completed`, `draft`, or `abandoned`).'
+          example: completed
+          required: false
+          schema:
+            type: string
+            description: 'Filter submissions by status (`completed`, `draft`, or `abandoned`).'
+            example: completed
+            nullable: true
+        -
+          in: query
+          name: per_page
+          description: 'Results per page (default 25, max 100).'
+          example: 25
+          required: false
+          schema:
+            type: integer
+            description: 'Results per page (default 25, max 100).'
+            example: 25
+        -
+          in: query
+          name: cursor
+          description: 'Opaque pagination cursor from `meta.next_cursor`.'
+          example: architecto
+          required: false
+          schema:
+            type: string
+            description: 'Opaque pagination cursor from `meta.next_cursor`.'
+            example: architecto
+        -
+          in: query
+          name: include
+          description: 'Set to `meta` to include sensitive metadata such as `ip`.'
+          example: meta
+          required: false
+          schema:
+            type: string
+            description: 'Set to `meta` to include sensitive metadata such as `ip`.'
+            example: meta
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      status: completed
+                      current_step: 1
+                      progress_percentage: 0
+                      data:
+                        email: alice@example.com
+                      meta:
+                        source: astro
+                      created_at: '2026-11-26T00:00:00.000000Z'
+                  links:
+                    first: null
+                    last: null
+                    prev: null
+                    next: null
+                  meta:
+                    path: 'http://localhost/api/v1/forms/9e1a2b3c/submissions'
+                    per_page: 25
+                    next_cursor: null
+                    prev_cursor: null
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                        status: completed
+                        current_step: 1
+                        progress_percentage: 0
+                        data:
+                          email: alice@example.com
+                        meta:
+                          source: astro
+                        created_at: '2026-11-26T00:00:00.000000Z'
+                    items:
+                      type: object
+                      properties:
+                        uuid:
+                          type: string
+                          example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                        status:
+                          type: string
+                          example: completed
+                        current_step:
+                          type: integer
+                          example: 1
+                        progress_percentage:
+                          type: integer
+                          example: 0
+                        data:
+                          type: object
+                          properties:
+                            email:
+                              type: string
+                              example: alice@example.com
+                        meta:
+                          type: object
+                          properties:
+                            source:
+                              type: string
+                              example: astro
+                        created_at:
+                          type: string
+                          example: '2026-11-26T00:00:00.000000Z'
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type: string
+                        example: null
+                        nullable: true
+                      last:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev:
+                        type: string
+                        example: null
+                        nullable: true
+                      next:
+                        type: string
+                        example: null
+                        nullable: true
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type: string
+                        example: 'http://localhost/api/v1/forms/9e1a2b3c/submissions'
+                      per_page:
+                        type: integer
+                        example: 25
+                      next_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+                      prev_cursor:
+                        type: string
+                        example: null
+                        nullable: true
+        403:
+          description: 'missing submissions:read ability'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Invalid ability provided.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Invalid ability provided.'
+        404:
+          description: 'form not found or not owned by user'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'invalid query parameter'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The since field must be a valid date.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The since field must be a valid date.'
+      tags:
+        - Submissions
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the form.'
+        example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+        required: true
+        schema:
+          type: string
+  '/api/v1/submissions/{uuid}':
+    get:
+      summary: 'Get submission details'
+      operationId: getSubmissionDetails
+      description: 'Returns a submission with its current field values as a key-value map (field_code → value).'
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    status: draft
+                    current_step: 1
+                    progress_percentage: 0
+                    meta: null
+                    created_at: '2026-04-08T00:00:00.000000Z'
+                    values:
+                      email: user@example.com
+                      name: Alice
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      status:
+                        type: string
+                        example: draft
+                      current_step:
+                        type: integer
+                        example: 1
+                      progress_percentage:
+                        type: integer
+                        example: 0
+                      meta:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-08T00:00:00.000000Z'
+                      values:
+                        type: object
+                        properties:
+                          email:
+                            type: string
+                            example: user@example.com
+                          name:
+                            type: string
+                            example: Alice
+        404:
+          description: 'not found'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - Submissions
+    patch:
+      summary: 'Update submission'
+      operationId: updateSubmission
+      description: 'Updates the submission status and/or meta data.'
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    status: completed
+                    current_step: 1
+                    progress_percentage: 100
+                    meta: null
+                    created_at: '2026-04-08T00:00:00.000000Z'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      status:
+                        type: string
+                        example: completed
+                      current_step:
+                        type: integer
+                        example: 1
+                      progress_percentage:
+                        type: integer
+                        example: 100
+                      meta:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-08T00:00:00.000000Z'
+      tags:
+        - Submissions
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  description: 'The submission status. Must be one of: draft, completed, abandoned.'
+                  example: completed
+                meta:
+                  type: object
+                  description: 'Optional metadata to attach to the submission.'
+                  example: []
+                  properties: {  }
+                  nullable: true
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the submission.'
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        required: true
+        schema:
+          type: string
+  '/api/v1/submissions/{uuid}/conditions':
+    get:
+      summary: 'Evaluate conditions'
+      operationId: evaluateConditions
+      description: "Evaluates all field conditions for a submission based on its current values.\nReturns the visibility and required state of each field."
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      field_id: 1
+                      field_code: email
+                      is_visible: true
+                      is_required: true
+                    -
+                      field_id: 2
+                      field_code: company
+                      is_visible: false
+                      is_required: false
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        field_id: 1
+                        field_code: email
+                        is_visible: true
+                        is_required: true
+                      -
+                        field_id: 2
+                        field_code: company
+                        is_visible: false
+                        is_required: false
+                    items:
+                      type: object
+                      properties:
+                        field_id:
+                          type: integer
+                          example: 1
+                        field_code:
+                          type: string
+                          example: email
+                        is_visible:
+                          type: boolean
+                          example: true
+                        is_required:
+                          type: boolean
+                          example: true
+      tags:
+        - Submissions
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the submission.'
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        required: true
+        schema:
+          type: string
+  /api/v1/submissions:
+    post:
+      summary: 'Create a submission'
+      operationId: createASubmission
+      description: 'Creates a new draft submission for the given form. The submission starts at step 1.'
+      parameters: []
+      responses:
+        201:
+          description: created
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    status: draft
+                    current_step: 1
+                    progress_percentage: 0
+                    meta: null
+                    created_at: '2026-04-08T00:00:00.000000Z'
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      status:
+                        type: string
+                        example: draft
+                      current_step:
+                        type: integer
+                        example: 1
+                      progress_percentage:
+                        type: integer
+                        example: 0
+                      meta:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-08T00:00:00.000000Z'
+        422:
+          description: 'invalid form'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The selected form uuid is invalid.'
+                  errors:
+                    form_uuid:
+                      - 'The selected form uuid is invalid.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The selected form uuid is invalid.'
+                  errors:
+                    type: object
+                    properties:
+                      form_uuid:
+                        type: array
+                        example:
+                          - 'The selected form uuid is invalid.'
+                        items:
+                          type: string
+      tags:
+        - Submissions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                form_uuid:
+                  type: string
+                  description: 'The UUID of the form to submit against.'
+                  example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
+              required:
+                - form_uuid
+  '/api/v1/submissions/{uuid}/values':
+    post:
+      summary: 'Store field values'
+      operationId: storeFieldValues
+      description: "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID)."
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                    status: draft
+                    current_step: 1
+                    progress_percentage: 0
+                    meta: null
+                    created_at: '2026-04-08T00:00:00.000000Z'
+                    values:
+                      email: user@example.com
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      uuid:
+                        type: string
+                        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                      status:
+                        type: string
+                        example: draft
+                      current_step:
+                        type: integer
+                        example: 1
+                      progress_percentage:
+                        type: integer
+                        example: 0
+                      meta:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-04-08T00:00:00.000000Z'
+                      values:
+                        type: object
+                        properties:
+                          email:
+                            type: string
+                            example: user@example.com
+      tags:
+        - Submissions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                values:
+                  type: array
+                  description: 'Array of field values to store.'
+                  example:
+                    - architecto
+                  items:
+                    type: string
+              required:
+                - values
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the submission.'
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        required: true
+        schema:
+          type: string
+  '/api/v1/submissions/{uuid}/advance':
+    post:
+      summary: 'Advance step'
+      operationId: advanceStep
+      description: 'Moves the submission to the next step. Returns 422 if already on the last step.'
+      parameters: []
+      responses:
+        200:
+          description: advanced
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  current_step: 2
+                properties:
+                  current_step:
+                    type: integer
+                    example: 2
+        422:
+          description: 'last step'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Already on the last step.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Already on the last step.'
+      tags:
+        - Submissions
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the submission.'
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        required: true
+        schema:
+          type: string
+  '/api/v1/submissions/{uuid}/retreat':
+    post:
+      summary: 'Retreat step'
+      operationId: retreatStep
+      description: 'Moves the submission back to the previous step. Returns 422 if already on the first step.'
+      parameters: []
+      responses:
+        200:
+          description: retreated
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  current_step: 1
+                properties:
+                  current_step:
+                    type: integer
+                    example: 1
+        422:
+          description: 'first step'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Already on the first step.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Already on the first step.'
+      tags:
+        - Submissions
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the submission.'
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        required: true
+        schema:
+          type: string
+  /api/v1/webhooks:
+    get:
+      summary: 'List webhook subscriptions'
+      operationId: listWebhookSubscriptions
+      description: 'Returns all webhook subscriptions belonging to the authenticated token user. Signing secrets are omitted after creation.'
+      parameters: []
+      responses:
+        200:
+          description: success
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    -
+                      id: 8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b
+                      uuid: 8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b
+                      target_url: 'https://hooks.example.com/flowform'
+                      form_uuid: null
+                      events:
+                        - submission.created
+                      source: zapier
+                      is_active: true
+                      failure_count: 0
+                      disabled_at: null
+                      created_at: '2026-11-27T00:00:00.000000Z'
+                properties:
+                  data:
+                    type: array
+                    example:
+                      -
+                        id: 8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b
+                        uuid: 8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b
+                        target_url: 'https://hooks.example.com/flowform'
+                        form_uuid: null
+                        events:
+                          - submission.created
+                        source: zapier
+                        is_active: true
+                        failure_count: 0
+                        disabled_at: null
+                        created_at: '2026-11-27T00:00:00.000000Z'
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: 8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b
+                        uuid:
+                          type: string
+                          example: 8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b
+                        target_url:
+                          type: string
+                          example: 'https://hooks.example.com/flowform'
+                        form_uuid:
+                          type: string
+                          example: null
+                          nullable: true
+                        events:
+                          type: array
+                          example:
+                            - submission.created
+                          items:
+                            type: string
+                        source:
+                          type: string
+                          example: zapier
+                        is_active:
+                          type: boolean
+                          example: true
+                        failure_count:
+                          type: integer
+                          example: 0
+                        disabled_at:
+                          type: string
+                          example: null
+                          nullable: true
+                        created_at:
+                          type: string
+                          example: '2026-11-27T00:00:00.000000Z'
+        403:
+          description: 'missing webhooks:manage ability'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Invalid ability provided.'
+                properties:
+                  message:
+                    type: string
+                    example: 'Invalid ability provided.'
+      tags:
+        - Webhooks
+    post:
+      summary: 'Create webhook subscription'
+      operationId: createWebhookSubscription
+      description: "Registers a REST hook subscription for a specific owned form or all of the user's forms when `form_uuid` is omitted. The signing secret (`whsec_...`) is returned only in this creation response."
+      parameters: []
+      responses:
+        201:
+          description: created
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  data:
+                    id: 8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b
+                    uuid: 8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b
+                    target_url: 'https://hooks.example.com/flowform'
+                    form_uuid: null
+                    events:
+                      - submission.created
+                    source: zapier
+                    is_active: true
+                    failure_count: 0
+                    disabled_at: null
+                    created_at: '2026-11-27T00:00:00.000000Z'
+                    secret: whsec_example
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: 8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b
+                      uuid:
+                        type: string
+                        example: 8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b
+                      target_url:
+                        type: string
+                        example: 'https://hooks.example.com/flowform'
+                      form_uuid:
+                        type: string
+                        example: null
+                        nullable: true
+                      events:
+                        type: array
+                        example:
+                          - submission.created
+                        items:
+                          type: string
+                      source:
+                        type: string
+                        example: zapier
+                      is_active:
+                        type: boolean
+                        example: true
+                      failure_count:
+                        type: integer
+                        example: 0
+                      disabled_at:
+                        type: string
+                        example: null
+                        nullable: true
+                      created_at:
+                        type: string
+                        example: '2026-11-27T00:00:00.000000Z'
+                      secret:
+                        type: string
+                        example: whsec_example
+        404:
+          description: 'form not found or not owned by user'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+        422:
+          description: 'invalid target url or event'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The target url points to a restricted internal or private network host.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The target url points to a restricted internal or private network host.'
+      tags:
+        - Webhooks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                target_url:
+                  type: string
+                  description: 'Public https/http destination URL.'
+                  example: 'https://hooks.example.com/flowform'
+                form_uuid:
+                  type: string
+                  description: 'nullable Optional UUID of an owned form; null subscribes to all forms owned by the user.'
+                  example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+                  nullable: true
+                events:
+                  type: array
+                  description: 'Optional list of subscribed events (`submission.created`).'
+                  example:
+                    - submission.created
+                  items:
+                    type: string
+                source:
+                  type: string
+                  description: 'nullable Optional integration identifier (e.g. `zapier`, `n8n`, `make`, `api`).'
+                  example: zapier
+                  nullable: true
+              required:
+                - target_url
+  '/api/v1/webhooks/{uuid}':
+    delete:
+      summary: 'Delete webhook subscription'
+      operationId: deleteWebhookSubscription
+      description: 'Unsubscribes and removes the webhook subscription belonging to the authenticated token user.'
+      parameters: []
+      responses:
+        204:
+          description: deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                example: {  }
+                properties: {  }
+        404:
+          description: 'subscription not found or not owned by user'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'Not Found'
+                properties:
+                  message:
+                    type: string
+                    example: 'Not Found'
+      tags:
+        - Webhooks
+    parameters:
+      -
+        in: path
+        name: uuid
+        description: 'The UUID of the webhook subscription.'
+        example: 8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b
+        required: true
+        schema:
+          type: string
