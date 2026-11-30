@@ -209,7 +209,18 @@ test('fresh install config and .env.example default telemetry to disabled and ma
     Http::assertNothingSent();
 });
 
+test('flowform:telemetry opt-in refuses while telemetry is disabled in config', function () {
+    $this->artisan('flowform:telemetry', ['action' => 'opt-in'])
+        ->expectsOutputToContain('FLOWFORM_TELEMETRY_ENABLED=true')
+        ->assertFailed();
+
+    expect($this->install->fresh()->opted_in)->toBeFalse();
+});
+
 test('flowform:telemetry opt-in defaults prompt to no and allows explicit opt-in', function () {
+    config(['flowform.telemetry.enabled' => true]);
+    app()->forgetInstance(TelemetryService::class);
+
     $this->artisan('flowform:telemetry', ['action' => 'opt-in'])
         ->expectsConfirmation('Do you want to enable anonymous telemetry?', 'no')
         ->assertSuccessful();

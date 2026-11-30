@@ -34,6 +34,12 @@ class TelemetryOptIn extends Command
         }
 
         if ($action === 'opt-in') {
+            if (! $telemetry->isEnabled()) {
+                $this->error('Telemetry is disabled in configuration. Set FLOWFORM_TELEMETRY_ENABLED=true in .env, then run opt-in again.');
+
+                return self::FAILURE;
+            }
+
             $this->warn('FlowForm collects anonymous install-level metrics to understand adoption.');
             $this->warn('No PII, no form content, no user data is ever collected.');
             $this->warn('');
