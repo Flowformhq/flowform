@@ -54,14 +54,6 @@ class SocialLoginController
             ->first();
 
         if ($socialAccount) {
-            $socialAccount->update([
-                'token' => $socialiteUser->token,
-                'refresh_token' => $socialiteUser->refreshToken,
-                'token_expires_at' => $socialiteUser->expiresIn
-                    ? now()->addSeconds($socialiteUser->expiresIn)
-                    : null,
-            ]);
-
             return $socialAccount->user;
         }
 
@@ -90,11 +82,6 @@ class SocialLoginController
         $user->socialAccounts()->create([
             'provider' => $provider,
             'provider_id' => $socialiteUser->getId(),
-            'token' => $socialiteUser->token,
-            'refresh_token' => $socialiteUser->refreshToken,
-            'token_expires_at' => $socialiteUser->expiresIn
-                ? now()->addSeconds($socialiteUser->expiresIn)
-                : null,
         ]);
 
         return $user;
