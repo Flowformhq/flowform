@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\SocialAccount;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as SocialiteUser;
@@ -158,4 +159,31 @@ test('no social buttons render without provider credentials', function () {
         ->assertDontSee('Continue with GitHub')
         ->assertDontSee('Continue with Google')
         ->assertDontSee('class="social-auth-container"', false);
+});
+
+test('provider OAuth tokens are not stored', function (string $provider, array $raw) {
+    fakeSocialiteUser($provider, 'ext-9', 'ada@example.com', $raw);
+
+    $this->get("/auth/{$provider}/callback")->assertRedirect('/admin');
+
+    $account = SocialAccount::where('provider_id', 'ext-9')->sole();
+    expect($account->getRawOriginal('token'))->toBeNull()
+        ->and($account->getRawOriginal('refresh_token'))->toBeNull();
+})->with('providers');
+
+test('the cleanup migration clears previously stored tokens', function () {
+    $user = User::factory()->create();
+    DB::table('social_accounts')->insert([
+        'user_id' => $user->id, 'provider' => 'github', 'provider_id' => 'old',
+        'token' => 'plain-access', 'refresh_token' => 'plain-refresh', 'token_expires_at' => now(),
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+
+    (require database_path('migrations/2026_12_05_000000_clear_social_account_tokens.php'))->up();
+
+    $row = (array) DB::table('social_accounts')->where('provider_id', 'old')->first();
+
+    expect($row['token'])->toBeNull()
+        ->and($row['refresh_token'])->toBeNull()
+        ->and($row['token_expires_at'])->toBeNull();
 });
