@@ -9,6 +9,11 @@ class FieldTypeSeeder extends Seeder
 {
     public function run(): void
     {
+        // The Docker entrypoint runs this on every start; only a fresh install gets the defaults.
+        if (FieldType::query()->exists()) {
+            return;
+        }
+
         $types = [
             ['name' => 'text', 'component' => 'text-input', 'meta' => null],
             ['name' => 'email', 'component' => 'email-input', 'meta' => null],

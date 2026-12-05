@@ -32,6 +32,7 @@ COPY .docker/php/php.ini /usr/local/etc/php/conf.d/flowform.ini
 COPY .docker/php/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 COPY .docker/nginx/default.conf /etc/nginx/http.d/default.conf
 COPY .docker/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY --chmod=755 .docker/entrypoint.sh /usr/local/bin/flowform-entrypoint
 
 WORKDIR /var/www/html
 
@@ -42,9 +43,9 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && mkdir -p storage/logs storage/framework/cache storage/framework/sessions storage/framework/views \
     && chown -R www-data:www-data storage bootstrap/cache
 
-RUN touch database/database.sqlite \
-    && chown www-data:www-data database/database.sqlite
+RUN mkdir -p /data && chown www-data:www-data /data
 
 EXPOSE 80
 
+ENTRYPOINT ["flowform-entrypoint"]
 CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

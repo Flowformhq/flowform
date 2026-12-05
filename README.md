@@ -39,6 +39,26 @@ php artisan serve
 - **Admin panel:** http://localhost:8000/admin
 - **API docs:** http://localhost:8000/docs
 
+## Self-hosting
+
+```bash
+git clone https://github.com/Flowformhq/flowform.git && cd flowform
+cp .env.example .env
+docker compose up -d        # http://localhost:8000/admin
+docker compose exec flowform php artisan make:filament-user
+```
+
+The container runs nginx, PHP-FPM, a queue worker and the scheduler. On start it runs migrations and, if `APP_KEY` is empty, generates one and saves it in the storage volume (back it up). Data lives in the `flowform_db` (sqlite) and `flowform_storage` (uploads, key) volumes.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Flowformhq/flowform)
+[![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/Flowformhq/flowform/tree/main)
+
+- **Render** (`render.yaml`): paid instance with a 1 GB disk for sqlite and uploads. You are asked for `APP_KEY` and `APP_URL`.
+- **DigitalOcean App Platform** (`.do/deploy.template.yaml`): managed PostgreSQL. There is no persistent disk, so put uploads in Spaces (`FLOWFORM_UPLOADS_DISK=s3`).
+- **Railway** (`railway.json`): create a service from this repo, attach a volume at `/data`, and set `DB_DATABASE=/data/database.sqlite`, `APP_KEY` and `APP_URL`.
+
+On platforms without a persistent storage volume, always set `APP_KEY` yourself: `echo "base64:$(openssl rand -base64 32)"`. See the [deployment guide](https://docs.flowformhq.com/guide/deployment) for backups, TLS, rate limits and upgrades.
+
 ## API Overview
 
 Full reference: `/docs/` on any instance, with the OpenAPI 1.0.0 spec at [`public/docs/openapi.yaml`](public/docs/openapi.yaml) (served at `/docs/openapi.yaml`). Stability promise and deprecation policy: [docs/API-STABILITY.md](docs/API-STABILITY.md).
