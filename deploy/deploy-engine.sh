@@ -55,7 +55,10 @@ if [[ "$PREVIOUS_IMAGE" == "$IMAGE_REPO:"* ]]; then
     PREVIOUS="${PREVIOUS_IMAGE#"$IMAGE_REPO:"}"
 else
     PREVIOUS="pre-deploy-$TS"
-    docker tag "$PREVIOUS_IMAGE" "$IMAGE_REPO:$PREVIOUS"
+    # Hand-built images predate the supervisor log-dir fix and only started with a compose
+    # command override this compose file no longer has; add the dirs so a rollback can start.
+    printf 'FROM %s\nRUN mkdir -p /var/log/supervisor /var/run\n' "$PREVIOUS_IMAGE" \
+        | docker build -q -t "$IMAGE_REPO:$PREVIOUS" - >/dev/null
 fi
 if [[ "$PREVIOUS" == "$TAG" ]]; then
     log "$TAG is already running"
