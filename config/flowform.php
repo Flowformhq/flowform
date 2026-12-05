@@ -25,8 +25,8 @@ return [
         ))),
     ],
 
-    // Proxies whose X-Forwarded-* headers are trusted: "*" for any (behind a reverse proxy), a
-    // comma-separated list of IPs/CIDRs, or empty to trust none (app exposed directly).
+    // Proxies whose X-Forwarded-* headers are trusted: "*" for the immediate peer (one reverse
+    // proxy in front), a comma-separated list of IPs/CIDRs (proxy chains), or empty for none.
     'trusted_proxies' => env('TRUSTED_PROXIES', '*'),
 
     'webhooks' => [
