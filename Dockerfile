@@ -43,7 +43,7 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && mkdir -p storage/logs storage/framework/cache storage/framework/sessions storage/framework/views \
     && chown -R www-data:www-data storage bootstrap/cache
 
-RUN mkdir -p /data && chown www-data:www-data /data
+RUN mkdir -p /data /var/log/supervisor && chown www-data:www-data /data
 
 EXPOSE 80
 
