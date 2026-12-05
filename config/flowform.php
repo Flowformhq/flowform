@@ -25,6 +25,10 @@ return [
         ))),
     ],
 
+    // Proxies whose X-Forwarded-* headers are trusted: "*" for any (behind a reverse proxy), a
+    // comma-separated list of IPs/CIDRs, or empty to trust none (app exposed directly).
+    'trusted_proxies' => env('TRUSTED_PROXIES', '*'),
+
     'webhooks' => [
         'allow_private_targets' => (bool) env('FLOWFORM_WEBHOOKS_ALLOW_PRIVATE_TARGETS', false),
     ],
