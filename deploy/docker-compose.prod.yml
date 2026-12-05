@@ -1,6 +1,8 @@
 # Production layout on the prod VPS (/opt/AWS/deploy/flowformhq). Routing is done by Dokploy's
 # Traefik (/etc/dokploy/traefik/dynamic/flowform.yml) to the container names below, so there are
 # no Traefik labels here.
+name: flowformhq
+
 services:
   # Static sites (marketing + docs), deployed from their own repos into ./marketing and ./docs.
   flowform-static:
