@@ -1,25 +1,38 @@
+# Render Blueprint. Persistent disks need a paid instance type.
+# APP_KEY is prompted for when you create the Blueprint: generate one with
+#   echo "base64:$(openssl rand -base64 32)"
+# (Render's generateValue produces a key Laravel can't use.)
 services:
   - type: web
     name: flowform
     runtime: docker
+    plan: starter
     dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    disk:
+      name: flowform-storage
+      mountPath: /var/www/html/storage
+      sizeGB: 1
     envVars:
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
       - key: APP_ENV
         value: production
       - key: APP_DEBUG
         value: "false"
-      - key: APP_KEY
-        generateValue: true
       - key: DB_CONNECTION
         value: sqlite
+      - key: DB_DATABASE
+        value: /var/www/html/storage/database.sqlite
       - key: LOG_CHANNEL
         value: stderr
       - key: LOG_LEVEL
         value: warning
       - key: CACHE_STORE
-        value: file
+        value: database
       - key: SESSION_DRIVER
-        value: file
+        value: database
       - key: QUEUE_CONNECTION
         value: database
-    healthCheckPath: /api/v1/forms
