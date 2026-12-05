@@ -32,8 +32,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $proxies = (string) config('flowform.trusted_proxies');
-        TrustProxies::at(in_array($proxies, ['*', '**'], true)
-            ? $proxies
+        // "*" trusts only the immediate peer (Symfony's REMOTE_ADDR), not every IP: Laravel's own "*"
+        // means 0.0.0.0/0, which takes the leftmost, client-controlled X-Forwarded-For entry.
+        TrustProxies::at($proxies === '*'
+            ? ['REMOTE_ADDR']
             : array_values(array_filter(array_map('trim', explode(',', $proxies)))));
 
         if (app()->environment('production') || request()->header('X-Forwarded-Proto') === 'https') {

@@ -25,11 +25,20 @@ afterEach(function () {
     setTrustedProxiesEnv(null);
 });
 
-test('by default any proxy is trusted, so the forwarded client IP is used', function () {
+test('by default the immediate proxy is trusted, so the forwarded client IP is used', function () {
     $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.5'])
         ->withHeader('X-Forwarded-For', '203.0.113.9')
         ->get('/_test/client-ip')
         ->assertSee('203.0.113.9');
+});
+
+test('by default a client-supplied X-Forwarded-For entry before the proxy one is ignored', function () {
+    // An appending proxy (e.g. nginx $proxy_add_x_forwarded_for) passes the client's spoofed value through.
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.5'])
+        ->withHeader('X-Forwarded-For', '1.2.3.4, 203.0.113.9')
+        ->get('/_test/client-ip')
+        ->assertSee('203.0.113.9')
+        ->assertDontSee('1.2.3.4');
 });
 
 test('with no trusted proxies a spoofed X-Forwarded-For is ignored', function () {
