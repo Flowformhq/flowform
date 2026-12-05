@@ -83,6 +83,29 @@ test('an unverified Google email is not linked to an existing user', function ()
         ->and(SocialAccount::count())->toBe(0);
 });
 
+test('a verified provider email is not linked to an existing account whose email is unverified', function (string $provider, array $raw) {
+    $user = User::factory()->unverified()->create(['email' => 'ada@example.com']);
+    fakeSocialiteUser($provider, 'ext-6', 'ada@example.com', $raw);
+
+    $this->get("/auth/{$provider}/callback")->assertRedirect(route('filament.admin.auth.login'));
+
+    $this->assertGuest();
+    expect($user->socialAccounts()->count())->toBe(0);
+})->with('providers');
+
+test('changing a user email clears its verification so it cannot be used to capture a social login', function () {
+    $user = User::factory()->create(['email' => 'attacker@example.com']);
+    $user->update(['email' => 'victim@example.com']);
+
+    expect($user->fresh()->email_verified_at)->toBeNull();
+
+    fakeSocialiteUser('google', 'victim-google', 'victim@example.com', ['email_verified' => true]);
+    $this->get('/auth/google/callback')->assertRedirect(route('filament.admin.auth.login'));
+
+    $this->assertGuest();
+    expect(SocialAccount::count())->toBe(0);
+});
+
 test('an unverified Google email does not create an account', function () {
     fakeSocialiteUser('google', 'ext-4', 'someone@example.com', []);
 

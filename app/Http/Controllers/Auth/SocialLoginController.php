@@ -36,7 +36,7 @@ class SocialLoginController
             Notification::make()
                 ->danger()
                 ->title('Sign-in failed')
-                ->body('Your '.ucfirst($provider).' account has no verified email address. Verify an email with the provider, or sign in with your password.')
+                ->body('We could not sign you in with '.ucfirst($provider).'. Make sure your email is verified with the provider. If you already have a FlowForm account with this email, sign in with your password.')
                 ->send();
 
             return redirect()->route('filament.admin.auth.login');
@@ -72,6 +72,10 @@ class SocialLoginController
         }
 
         $user = User::where('email', $email)->first();
+
+        if ($user && $user->email_verified_at === null) {
+            return null;
+        }
 
         if (! $user) {
             $user = (new User)->forceFill([
