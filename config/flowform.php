@@ -18,6 +18,13 @@ return [
         'cron' => env('FLOWFORM_TELEMETRY_CRON', '0 0 * * *'),
     ],
 
+    'auth' => [
+        'providers' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('FLOWFORM_AUTH_PROVIDERS', 'github,google')),
+        ))),
+    ],
+
     'webhooks' => [
         'allow_private_targets' => (bool) env('FLOWFORM_WEBHOOKS_ALLOW_PRIVATE_TARGETS', false),
     ],

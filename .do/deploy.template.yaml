@@ -1,0 +1,44 @@
+# DigitalOcean App Platform "Deploy to DO" button spec.
+# App Platform has no persistent disk, so this uses a managed PostgreSQL database.
+# File uploads need object storage (Spaces): set FLOWFORM_UPLOADS_DISK=s3 and the AWS_* variables.
+spec:
+  name: flowform
+  databases:
+    - name: db
+      engine: PG
+      production: false
+  services:
+    - name: web
+      git:
+        repo_clone_url: https://github.com/Flowformhq/flowform.git
+        branch: main
+      dockerfile_path: Dockerfile
+      http_port: 80
+      instance_count: 1
+      instance_size_slug: apps-s-1vcpu-1gb
+      health_check:
+        http_path: /up
+        initial_delay_seconds: 60
+      envs:
+        - key: APP_KEY
+          type: SECRET
+          scope: RUN_TIME
+          value: ""
+        - key: APP_ENV
+          value: production
+        - key: APP_DEBUG
+          value: "false"
+        - key: APP_URL
+          value: ${APP_URL}
+        - key: LOG_CHANNEL
+          value: stderr
+        - key: DB_CONNECTION
+          value: pgsql
+        - key: DB_URL
+          value: ${db.DATABASE_URL}
+        - key: CACHE_STORE
+          value: database
+        - key: SESSION_DRIVER
+          value: database
+        - key: QUEUE_CONNECTION
+          value: database
