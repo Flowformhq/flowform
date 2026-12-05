@@ -39,6 +39,7 @@ IMAGE_TAG=<previous-sha> docker compose -f docker-compose.prod.yml up -d --no-de
 docker stop flowform-engine
 docker cp backups/database-<ts>-<previous-sha>.sqlite flowform-engine:/data/database.sqlite
 docker start flowform-engine
+docker exec flowform-engine chown www-data:www-data /data/database.sqlite   # docker cp leaves it owned by root
 ```
 
 The first automated deploy replaces the hand-built image. The script wraps it as `pre-deploy-<ts>`, adding the `/var/log/supervisor` dir it needs without the old `command:` override, so a rollback to it starts. Before that first deploy, set `QUEUE_CONNECTION=database` in `.env` (the server still has `sync`) so failed webhooks are retried.

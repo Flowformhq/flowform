@@ -95,18 +95,28 @@ log "backup: $BACKUP ($(du -h "$BACKUP" | cut -f1))"
 find backups -maxdepth 1 -name 'database-*' -printf '%T@ %p\n' | sort -rn \
     | tail -n +"$((KEEP_BACKUPS + 1))" | cut -d' ' -f2- | xargs -r rm -f --
 
+rollback_failed() {
+    log "ROLLBACK FAILED at: $1. Restore $DEPLOY_DIR/$BACKUP and image tag $PREVIOUS by hand (deploy/README.md)."
+    exit 2
+}
+
 rollback() {
     log "FAILED: $1. Rolling back to $PREVIOUS and restoring $BACKUP"
-    compose "$PREVIOUS" up -d --no-deps "$SERVICE"
-    docker stop "$CONTAINER" >/dev/null
+    compose "$PREVIOUS" up -d --no-deps "$SERVICE" || rollback_failed "compose up $PREVIOUS"
+    docker stop "$CONTAINER" >/dev/null || rollback_failed "docker stop"
     if [[ "$DB_CONNECTION" == sqlite ]]; then
-        docker cp "$BACKUP" "$CONTAINER:/data/database.sqlite"
+        # docker cp would leave the file owned by root, and older images don't chown it on start.
+        docker run --rm --network none -u root --volumes-from "$CONTAINER" \
+            -v "$PWD/$BACKUP:/restore.sqlite:ro" --entrypoint sh "$IMAGE_REPO:$PREVIOUS" -c \
+            'rm -f /data/database.sqlite-journal /data/database.sqlite-wal /data/database.sqlite-shm \
+                && cp /restore.sqlite /data/database.sqlite && chown www-data:www-data /data/database.sqlite' \
+            || rollback_failed "restoring the sqlite file"
     else
-        docker start "$CONTAINER" >/dev/null
-        pg psql -q -v ON_ERROR_STOP=1 < "$BACKUP"
-        docker stop "$CONTAINER" >/dev/null
+        docker start "$CONTAINER" >/dev/null || rollback_failed "docker start"
+        pg psql -q -v ON_ERROR_STOP=1 < "$BACKUP" || rollback_failed "psql restore"
+        docker stop "$CONTAINER" >/dev/null || rollback_failed "docker stop"
     fi
-    docker start "$CONTAINER" >/dev/null
+    docker start "$CONTAINER" >/dev/null || rollback_failed "docker start"
     if wait_healthy; then
         log "rolled back to $PREVIOUS and restored the database. The deploy of $TAG failed."
     else
