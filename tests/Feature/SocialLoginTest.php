@@ -187,3 +187,44 @@ test('the cleanup migration clears previously stored tokens', function () {
         ->and($row['refresh_token'])->toBeNull()
         ->and($row['token_expires_at'])->toBeNull();
 });
+
+test('a mixed-case local email is linked, not duplicated', function (string $provider, array $raw) {
+    $user = User::factory()->create(['email' => 'Ada@Example.com', 'email_verified_at' => now()]);
+    fakeSocialiteUser($provider, 'ext-case', 'ada@EXAMPLE.com', $raw);
+
+    $this->get("/auth/{$provider}/callback")->assertRedirect('/admin');
+
+    $this->assertAuthenticatedAs($user);
+    expect(User::count())->toBe(1);
+})->with('providers');
+
+test('new social users are stored with a lowercased email', function () {
+    fakeSocialiteUser('github', 'ext-lower', 'New.Person@Example.COM');
+
+    $this->get('/auth/github/callback')->assertRedirect('/admin');
+
+    expect(User::sole()->email)->toBe('new.person@example.com');
+});
+
+test('when emails differ only in case, the exact lowercase account is linked', function () {
+    User::factory()->unverified()->create(['email' => 'ADA@example.com']);
+    $exact = User::factory()->create(['email' => 'ada@example.com']);
+    fakeSocialiteUser('github', 'ext-dup', 'Ada@Example.com');
+
+    $this->get('/auth/github/callback')->assertRedirect('/admin');
+
+    $this->assertAuthenticatedAs($exact);
+    expect(SocialAccount::sole()->user_id)->toBe($exact->id);
+});
+
+test('ambiguous case-insensitive matches without an exact match are refused', function () {
+    User::factory()->create(['email' => 'Ada@Example.com']);
+    User::factory()->create(['email' => 'ADA@example.com']);
+    fakeSocialiteUser('github', 'ext-amb', 'ada@example.com');
+
+    $this->get('/auth/github/callback')->assertRedirect(route('filament.admin.auth.login'));
+
+    $this->assertGuest();
+    expect(User::count())->toBe(2)
+        ->and(SocialAccount::count())->toBe(0);
+});

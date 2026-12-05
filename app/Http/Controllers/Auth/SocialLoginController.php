@@ -63,7 +63,13 @@ class SocialLoginController
             return null;
         }
 
-        $user = User::where('email', $email)->first();
+        // The unique index is case-sensitive on SQLite, so several accounts can match; never guess between them.
+        $matches = User::whereRaw('lower(email) = ?', [$email])->get();
+        $user = $matches->firstWhere('email', $email) ?? ($matches->count() === 1 ? $matches->first() : null);
+
+        if ($matches->isNotEmpty() && ! $user) {
+            return null;
+        }
 
         if ($user && $user->email_verified_at === null) {
             return null;
@@ -94,6 +100,8 @@ class SocialLoginController
         if (blank($email)) {
             return null;
         }
+
+        $email = mb_strtolower($email);
 
         return match ($provider) {
             // Socialite's GitHub driver replaces the profile email with the primary verified address from /user/emails, or null.
