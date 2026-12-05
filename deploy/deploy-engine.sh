@@ -36,11 +36,14 @@ wait_healthy() {
     return 1
 }
 
-wait_running() {
-    local _
-    for _ in $(seq 1 30); do
-        [[ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" == true ]] && return 0
+# The entrypoint migrates before it execs supervisord; wait for that so two migrations never overlap.
+wait_started() {
+    local waited=0
+    while (( waited < HEALTH_TIMEOUT )); do
+        [[ "$(docker inspect -f '{{.RestartCount}}' "$CONTAINER" 2>/dev/null)" == 0 ]] || return 1
+        [[ "$(docker exec "$CONTAINER" cat /proc/1/comm 2>/dev/null)" == supervisord ]] && return 0
         sleep 2
+        waited=$((waited + 2))
     done
     return 1
 }
@@ -118,8 +121,8 @@ if ! docker image inspect "$IMAGE_REPO:$TAG" >/dev/null 2>&1; then
 fi
 compose "$TAG" up -d --no-deps "$SERVICE" || rollback "compose up"
 
-# 5. Migrate. The image entrypoint also migrates on start; this surfaces any error here.
-wait_running || rollback "container did not start"
+# 5. Migrate. The entrypoint has already migrated by now; this surfaces any error here.
+wait_started || rollback "container did not start (docker logs $CONTAINER)"
 docker exec "$CONTAINER" php artisan migrate --force --no-interaction || rollback "migrations"
 
 # 6. Caches, health gate, external check.
