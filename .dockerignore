@@ -5,8 +5,13 @@ storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
-.env
+**/.env
+**/.env.*
+!**/.env.example
 .phpunit.result.cache
 docker-compose.override.yml
 .DS_Store
-*.sqlite
+**/*.sqlite
+**/*.sqlite-*
+storage/app/private
+storage/app/public/*
