@@ -8,6 +8,7 @@ use App\Services\Telemetry\TelemetryContract;
 use App\Services\Telemetry\TelemetryService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -30,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $proxies = (string) config('flowform.trusted_proxies');
+        TrustProxies::at(in_array($proxies, ['*', '**'], true)
+            ? $proxies
+            : array_values(array_filter(array_map('trim', explode(',', $proxies)))));
+
         if (app()->environment('production') || request()->header('X-Forwarded-Proto') === 'https') {
             URL::forceScheme('https');
         }
