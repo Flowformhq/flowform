@@ -29,3 +29,12 @@ test('FLOWFORM_TELEMETRY_CRON changes when the telemetry ping runs', function ()
 
     expect(telemetryPingExpression())->toBe('30 4 * * *');
 });
+
+test('an invalid FLOWFORM_TELEMETRY_CRON falls back to daily at midnight', function (string $value) {
+    putenv("FLOWFORM_TELEMETRY_CRON={$value}");
+    $_ENV['FLOWFORM_TELEMETRY_CRON'] = $_SERVER['FLOWFORM_TELEMETRY_CRON'] = $value;
+    $this->refreshApplication();
+
+    expect(telemetryPingExpression())->toBe('0 0 * * *');
+    $this->artisan('schedule:list')->assertSuccessful();
+})->with(['empty' => '', 'not a cron expression' => 'daily']);
