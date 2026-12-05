@@ -187,3 +187,21 @@ test('the cleanup migration clears previously stored tokens', function () {
         ->and($row['refresh_token'])->toBeNull()
         ->and($row['token_expires_at'])->toBeNull();
 });
+
+test('a mixed-case local email is linked, not duplicated', function (string $provider, array $raw) {
+    $user = User::factory()->create(['email' => 'Ada@Example.com', 'email_verified_at' => now()]);
+    fakeSocialiteUser($provider, 'ext-case', 'ada@EXAMPLE.com', $raw);
+
+    $this->get("/auth/{$provider}/callback")->assertRedirect('/admin');
+
+    $this->assertAuthenticatedAs($user);
+    expect(User::count())->toBe(1);
+})->with('providers');
+
+test('new social users are stored with a lowercased email', function () {
+    fakeSocialiteUser('github', 'ext-lower', 'New.Person@Example.COM');
+
+    $this->get('/auth/github/callback')->assertRedirect('/admin');
+
+    expect(User::sole()->email)->toBe('new.person@example.com');
+});
