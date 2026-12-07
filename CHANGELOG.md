@@ -57,9 +57,9 @@ The HTTP API has its own version (`/api/v1`, OpenAPI `1.0.0`) and stability prom
 ### Security
 
 - **Social login account linking (high).** On instances with social login enabled and open registration, someone who registered another person's email address first could receive that person's later GitHub/Google sign-in. Linking now requires a verified email on both sides, and changing an account's email clears its verification. Upgrade if you use social login (#4).
-- **Client IP spoofing in rate limiting (medium).** All proxies were trusted, so behind a proxy that appends to `X-Forwarded-For`, or with the app exposed directly, a client could choose the IP used for per-IP rate limits. See `TRUSTED_PROXIES` above. An empty value now really trusts no proxy (#118, #129).
-- **Provider OAuth tokens no longer stored (low).** The GitHub/Google access and refresh tokens were stored in plain text and never used. They are no longer saved, and the migration deletes existing ones (#119).
-- **Docker build context (low).** Locally built images could include a developer's sqlite database, `.env.*` files or uploads. They are now excluded at any depth (#125).
+- **Client IP spoofing in rate limiting (medium).** All proxies were trusted, so behind a proxy that appends to `X-Forwarded-For`, or with the app exposed directly, a client could choose the IP used for per-IP rate limits. Upgrade, and set `TRUSTED_PROXIES` as described in the upgrade notes if you run behind a proxy chain or with no proxy (#118, #129).
+- **Provider OAuth tokens no longer stored (low).** On instances with social login, the GitHub/Google access and refresh tokens were stored in plain text and never used. They are no longer saved, and the new migration deletes existing ones (#119).
+- **Docker build context (low).** Locally built images could include a developer's sqlite database, `.env.*` files or uploads. They are now excluded at any depth. If you pushed a locally built image to a registry, rebuild it and delete the old one (#125).
 
 ### Ecosystem
 
