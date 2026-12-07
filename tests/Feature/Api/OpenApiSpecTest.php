@@ -113,3 +113,11 @@ test('documented authentication matches each api/v1 route middleware', function 
 
     expect($mismatched)->toBe([]);
 });
+
+test('every operationId in the OpenAPI spec is unique', function () {
+    $ids = array_column(openApiOperations(), 'operationId');
+    $duplicates = array_keys(array_filter(array_count_values($ids), fn (int $n) => $n > 1));
+
+    expect($ids)->toHaveCount(count(openApiOperations()))
+        ->and($duplicates)->toBe([]);
+});
