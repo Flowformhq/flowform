@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * @property User|null $user
  */
-#[Fillable(['user_id', 'provider', 'provider_id', 'token', 'refresh_token', 'token_expires_at'])]
+#[Fillable(['user_id', 'provider', 'provider_id'])]
 class SocialAccount extends Model
 {
     protected function casts(): array

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Models\TelemetryInstall;
-use App\Services\Telemetry\TelemetryService;
+use App\Services\Telemetry\TelemetryContract;
 use Illuminate\Console\Command;
 
 class TelemetryOptIn extends Command
@@ -14,7 +14,7 @@ class TelemetryOptIn extends Command
 
     protected $description = 'Manage anonymous telemetry reporting';
 
-    public function handle(TelemetryService $telemetry): int
+    public function handle(TelemetryContract $telemetry): int
     {
         $action = $this->argument('action');
 
@@ -34,6 +34,12 @@ class TelemetryOptIn extends Command
         }
 
         if ($action === 'opt-in') {
+            if (! $telemetry->isEnabled()) {
+                $this->error('Telemetry is disabled in configuration. Set FLOWFORM_TELEMETRY_ENABLED=true in .env, then run opt-in again.');
+
+                return self::FAILURE;
+            }
+
             $this->warn('FlowForm collects anonymous install-level metrics to understand adoption.');
             $this->warn('No PII, no form content, no user data is ever collected.');
             $this->warn('');
@@ -42,7 +48,7 @@ class TelemetryOptIn extends Command
             $this->warn('');
             $this->warn('Set FLOWFORM_TELEMETRY_ENABLED=false in .env to disable completely.');
 
-            if (! $this->confirm('Do you want to enable anonymous telemetry?', true)) {
+            if (! $this->confirm('Do you want to enable anonymous telemetry?', false)) {
                 $this->info('Telemetry remains disabled.');
 
                 return self::SUCCESS;

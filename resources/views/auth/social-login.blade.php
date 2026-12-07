@@ -1,9 +1,12 @@
+@php($providers = \App\Support\SocialProviders::enabled())
+@if ($providers !== [])
 <div class="social-auth-container">
     <div class="social-auth-divider">
         <span>or</span>
     </div>
 
     <div class="social-auth-buttons">
+        @if (in_array('google', $providers, true))
         <a href="{{ route('social.redirect', 'google') }}" class="social-auth-btn">
             <span class="social-auth-content">
                 <span class="social-auth-visual">
@@ -25,6 +28,9 @@
             </span>
         </a>
 
+        @endif
+
+        @if (in_array('github', $providers, true))
         <a href="{{ route('social.redirect', 'github') }}" class="social-auth-btn">
             <span class="social-auth-content">
                 <span class="social-auth-visual">
@@ -35,6 +41,7 @@
                 <span class="social-auth-label">Continue with GitHub</span>
             </span>
         </a>
+        @endif
     </div>
 </div>
 
@@ -161,3 +168,4 @@ html:not(.dark) .social-auth-btn:hover {
     white-space: nowrap !important;
 }
 </style>
+@endif

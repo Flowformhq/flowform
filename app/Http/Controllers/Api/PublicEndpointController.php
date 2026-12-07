@@ -22,7 +22,41 @@ use Illuminate\Support\Str;
 class PublicEndpointController extends Controller
 {
     /**
-     * Handle public endpoint form submission.
+     * Submit to a form endpoint
+     *
+     * Accepts a submission for an endpoint-mode form (`type: endpoint`), identified by slug, UUID or access key.
+     * Send any field names you like; reserved control fields are stripped before storage.
+     * `POST /api/v1/f/{slug}` always answers with JSON. The browser path `POST /f/{slug}` (same handler) redirects
+     * to the form's Redirect URL or an allowed `_next` URL when the client doesn't ask for JSON.
+     *
+     * @group Endpoints
+     *
+     * @unauthenticated
+     *
+     * @urlParam slug string required Form slug, UUID or access key. Example: contact-us
+     *
+     * @queryParam _source string Attribution tag stored in `meta.source` (lowercase letters, digits, dashes; max 64). Example: astro
+     * @queryParam _secret string Per-form server secret, for server-to-server posts that can't send the `X-FlowForm-Secret` header. No-example
+     *
+     * @header X-FlowForm-Secret Per-form server secret (skips origin and captcha checks when valid). No-example
+     *
+     * @bodyParam email string Any form field; field names are free-form. Example: alice@example.com
+     * @bodyParam message string Any form field. Example: Hello from my site
+     * @bodyParam _gotcha string Honeypot. Leave empty; a non-empty value silently discards the submission. Example:
+     * @bodyParam _next string Redirect URL for the browser path (alias `_redirect`): a relative path, or an absolute URL that must match APP_URL, the form's Allowed Domains or FLOWFORM_ALLOWED_REDIRECT_HOSTS. No-example
+     * @bodyParam cf-turnstile-response string Turnstile token, required when the form has Turnstile enabled. No-example
+     * @bodyParam h-captcha-response string hCaptcha token, required when the form has hCaptcha enabled. No-example
+     *
+     * @response 200 scenario="stored" {"success":true,"message":"Submission received","id":"22c7a46f-fca5-4ad8-8348-14ccd6fd7cb0"}
+     * @response 200 scenario="honeypot filled (discarded)" {"success":true,"message":"Submission received","id":null}
+     * @response 403 scenario="origin not allowed" {"success":false,"error":"Submissions are not permitted from this domain origin."}
+     * @response 403 scenario="server secret required" {"success":false,"error":"Endpoint secret is required."}
+     * @response 403 scenario="invalid server secret" {"success":false,"error":"Invalid endpoint secret."}
+     * @response 404 scenario="unknown or inactive form" {"success":false,"error":"Form endpoint not found or inactive."}
+     * @response 422 scenario="captcha missing" {"success":false,"error":"Captcha verification token missing."}
+     * @response 422 scenario="captcha failed" {"success":false,"error":"Captcha verification failed."}
+     * @response 422 scenario="upload rejected" {"success":false,"error":"File upload validation failed.","errors":{"attachment":["The attachment field must be a file of type: pdf, png, jpg."]}}
+     * @response 429 scenario="owner out of quota (metered instances)" {"success":false,"error":"Submission quota or credits exhausted for this form endpoint. Top up pay-as-you-go credits for as low as $1 at https://flowformhq.com."}
      */
     public function submit(Request $request, string $slug): JsonResponse|RedirectResponse
     {

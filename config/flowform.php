@@ -1,14 +1,14 @@
 <?php
 
 return [
-    'version' => env('FLOWFORM_VERSION', '0.1.0'),
+    'version' => env('FLOWFORM_VERSION', '0.2.0'),
 
     'metering' => [
         'enabled' => (bool) env('FLOWFORM_METERING_ENABLED', false),
     ],
 
     'telemetry' => [
-        'enabled' => (bool) env('FLOWFORM_TELEMETRY_ENABLED', true),
+        'enabled' => (bool) env('FLOWFORM_TELEMETRY_ENABLED', false),
 
         'endpoint' => env(
             'FLOWFORM_TELEMETRY_ENDPOINT',
@@ -17,6 +17,17 @@ return [
 
         'cron' => env('FLOWFORM_TELEMETRY_CRON', '0 0 * * *'),
     ],
+
+    'auth' => [
+        'providers' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('FLOWFORM_AUTH_PROVIDERS', 'github,google')),
+        ))),
+    ],
+
+    // Proxies whose X-Forwarded-* headers are trusted: "*" for the immediate peer (one reverse
+    // proxy in front), a comma-separated list of IPs/CIDRs (proxy chains), or empty for none.
+    'trusted_proxies' => env('TRUSTED_PROXIES', '*'),
 
     'webhooks' => [
         'allow_private_targets' => (bool) env('FLOWFORM_WEBHOOKS_ALLOW_PRIVATE_TARGETS', false),

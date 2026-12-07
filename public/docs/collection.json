@@ -1,0 +1,1437 @@
+{
+    "variable": [
+        {
+            "id": "baseUrl",
+            "key": "baseUrl",
+            "type": "string",
+            "name": "string",
+            "value": "https:\/\/forms.example.com"
+        }
+    ],
+    "info": {
+        "name": "FlowForm API Documentation",
+        "_postman_id": "5b0d3f0e-6f1c-4c2a-9a4e-f10f0f0f0001",
+        "description": "Headless, API-first form and workflow engine for developers. API version: v1 (stable).",
+        "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json",
+        "version": "1.0.0"
+    },
+    "item": [
+        {
+            "name": "Compliance",
+            "description": "",
+            "item": [
+                {
+                    "name": "Get DPA and compliance commitments",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/compliance\/dpa",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/compliance\/dpa"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Public summary of FlowForm's Data Processing Addendum, frameworks and subprocessors.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"status\":\"active\",\"version\":\"2026-v1.0\",\"frameworks\":{\"GDPR\":{\"compliance_status\":\"Compliant (Articles 15, 17, 20, 28, 32)\",\"rights_supported\":{\"Right to Data Portability (Article 20)\":\"\/api\/v1\/compliance\/gdpr\/export\"}},\"HIPAA\":{\"compliance_status\":\"Safeguards Implemented (45 CFR \u00a7 164.312)\",\"baa_available\":true},\"SOC2\":{\"status\":\"Security, Availability, and Confidentiality controls implemented\"}},\"subprocessors\":[{\"name\":\"Cloudflare, Inc.\",\"role\":\"DDoS Mitigation & Edge Routing\",\"country\":\"Global\"}]}",
+                            "name": "success"
+                        }
+                    ]
+                },
+                {
+                    "name": "Export my data (GDPR Art. 20)",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/compliance\/gdpr\/export",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/compliance\/gdpr\/export"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Exports the token user's account, forms (with steps, fields and conditions), submissions received on their forms\nand submissions they made, as a JSON attachment.\nRequires a token with every ability (or `[\"*\"]`)."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"tenant\":{\"id\":1,\"name\":\"Alice\",\"email\":\"alice@example.com\",\"plan\":\"free\",\"exported_at\":\"2026-11-30T00:00:00+00:00\"},\"forms\":[{\"id\":1,\"uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\",\"name\":\"Contact\",\"slug\":\"contact-us\",\"type\":\"endpoint\",\"steps\":[]}],\"submissions_received\":[{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"form_id\":1,\"status\":\"completed\",\"is_encrypted\":false,\"payload\":{\"email\":\"bob@example.com\"},\"created_at\":\"2026-11-30T00:00:00+00:00\"}],\"submissions_made\":[]}",
+                            "name": "success"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": "unauthenticated"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Invalid ability provided.\"}",
+                            "name": "token lacks abilities"
+                        }
+                    ]
+                },
+                {
+                    "name": "Erase data (GDPR Art. 17)",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/compliance\/gdpr\/erasure",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/compliance\/gdpr\/erasure"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"bob@example.com\",\"purge_all_submissions\":false,\"delete_account\":false,\"confirm\":\"DELETE\"}"
+                        },
+                        "description": "Erases one data subject's submissions on your forms (`email`), all submissions on your forms\n(`purge_all_submissions`), or your whole account (`delete_account` with `confirm: \"DELETE\"`).\nSubmissions you made on other users' forms are unlinked, not deleted. Requires a token with every ability (or `[\"*\"]`)."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"status\":\"success\",\"mode\":\"data_subject_erasure\",\"email\":\"bob@example.com\",\"erased_submissions_count\":3,\"timestamp\":\"2026-11-30T00:00:00+00:00\"}",
+                            "name": "subject erased"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"status\":\"success\",\"mode\":\"purge_all_submissions\",\"erased_submissions_count\":42,\"timestamp\":\"2026-11-30T00:00:00+00:00\"}",
+                            "name": "all submissions purged"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"status\":\"success\",\"mode\":\"account_erased\",\"message\":\"User account and all associated forms, submissions, and credentials have been permanently deleted.\",\"timestamp\":\"2026-11-30T00:00:00+00:00\"}",
+                            "name": "account deleted"
+                        },
+                        {
+                            "header": [],
+                            "code": 400,
+                            "body": "{\"status\":\"error\",\"message\":\"Specify either email, purge_all_submissions=true, or delete_account=true.\"}",
+                            "name": "no erasure mode given"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Invalid ability provided.\"}",
+                            "name": "token lacks abilities"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"status\":\"error\",\"message\":\"Please provide confirm=\\\"DELETE\\\" to proceed with irreversible account deletion.\"}",
+                            "name": "missing confirmation"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Endpoints",
+            "description": "",
+            "item": [
+                {
+                    "name": "Submit to a form endpoint",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/f\/:slug",
+                            "query": [
+                                {
+                                    "key": "_source",
+                                    "value": "astro",
+                                    "description": "Attribution tag stored in `meta.source` (lowercase letters, digits, dashes; max 64).",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "_secret",
+                                    "value": "",
+                                    "description": "Per-form server secret, for server-to-server posts that can't send the `X-FlowForm-Secret` header.",
+                                    "disabled": true
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/f\/:slug?_source=astro&_secret=",
+                            "variable": [
+                                {
+                                    "id": "slug",
+                                    "key": "slug",
+                                    "value": "contact-us",
+                                    "description": "Form slug, UUID or access key."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "X-FlowForm-Secret",
+                                "value": "Per-form server secret (skips origin and captcha checks when valid). No-example"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"alice@example.com\",\"message\":\"Hello from my site\",\"_gotcha\":\"architecto\"}"
+                        },
+                        "description": "Accepts a submission for an endpoint-mode form (`type: endpoint`), identified by slug, UUID or access key.\nSend any field names you like; reserved control fields are stripped before storage.\n`POST \/api\/v1\/f\/{slug}` always answers with JSON. The browser path `POST \/f\/{slug}` (same handler) redirects\nto the form's Redirect URL or an allowed `_next` URL when the client doesn't ask for JSON.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"Submission received\",\"id\":\"22c7a46f-fca5-4ad8-8348-14ccd6fd7cb0\"}",
+                            "name": "stored"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"success\":true,\"message\":\"Submission received\",\"id\":null}",
+                            "name": "honeypot filled (discarded)"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"success\":false,\"error\":\"Submissions are not permitted from this domain origin.\"}",
+                            "name": "origin not allowed"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"success\":false,\"error\":\"Endpoint secret is required.\"}",
+                            "name": "server secret required"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"success\":false,\"error\":\"Invalid endpoint secret.\"}",
+                            "name": "invalid server secret"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"success\":false,\"error\":\"Form endpoint not found or inactive.\"}",
+                            "name": "unknown or inactive form"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"success\":false,\"error\":\"Captcha verification token missing.\"}",
+                            "name": "captcha missing"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"success\":false,\"error\":\"Captcha verification failed.\"}",
+                            "name": "captcha failed"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"success\":false,\"error\":\"File upload validation failed.\",\"errors\":{\"attachment\":[\"The attachment field must be a file of type: pdf, png, jpg.\"]}}",
+                            "name": "upload rejected"
+                        },
+                        {
+                            "header": [],
+                            "code": 429,
+                            "body": "{\"success\":false,\"error\":\"Submission quota or credits exhausted for this form endpoint. Top up pay-as-you-go credits for as low as $1 at https:\/\/flowformhq.com.\"}",
+                            "name": "owner out of quota (metered instances)"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Forms",
+            "description": "\nEndpoints for browsing active public forms, listing the authenticated owner's forms, and fetching form schemas.",
+            "item": [
+                {
+                    "name": "List forms",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/forms",
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "description": "The page number.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15",
+                                    "description": "Number of forms per page (1-100, default 15).",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/forms?page=1&per_page=15"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns active public forms when called without a bearer token, or all forms owned by the authenticated token user when called with a bearer token carrying the `forms:read` ability.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\",\"name\":\"Contact Us\",\"slug\":\"contact-us\",\"description\":\"A simple contact form\",\"is_active\":true,\"version\":1,\"created_at\":\"2026-04-08T00:00:00.000000Z\"}],\"links\":{},\"meta\":{\"current_page\":1,\"last_page\":1,\"per_page\":15,\"total\":1}}",
+                            "name": "success"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": "invalid token"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Invalid ability provided.\"}",
+                            "name": "missing forms:read ability"
+                        }
+                    ]
+                },
+                {
+                    "name": "Get form schema",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/forms\/:uuid\/schema",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/forms\/:uuid\/schema",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c",
+                                    "description": "The UUID of the form."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns the complete form schema including steps, fields, field types, options, conditions, and entities.\nThis is the primary endpoint for rendering a form on the frontend.\nOnly active forms are served; inactive forms return 404.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\",\"name\":\"Contact Us\",\"slug\":\"contact-us\",\"description\":\"A simple contact form\",\"is_active\":true,\"version\":1,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"steps\":[{\"id\":1,\"step_number\":1,\"title\":\"Step 1\",\"description\":null,\"is_visible\":true,\"meta\":null,\"fields\":[{\"id\":1,\"code\":\"email\",\"label\":\"Email\",\"placeholder\":null,\"description\":null,\"is_required\":true,\"is_repeatable\":false,\"order\":1,\"field_type\":{\"name\":\"text\",\"component\":\"text-input\"},\"options\":[],\"conditions\":[]}]}],\"entities\":[]}}",
+                            "name": "success"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "not found"
+                        }
+                    ]
+                },
+                {
+                    "name": "Get form by slug",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/forms\/:slug\/by-slug",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/forms\/:slug\/by-slug",
+                            "variable": [
+                                {
+                                    "id": "slug",
+                                    "key": "slug",
+                                    "value": "contact-us",
+                                    "description": "The slug of the form."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns a single active form identified by its slug.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\",\"name\":\"Contact Us\",\"slug\":\"contact-us\",\"description\":\"A simple contact form\",\"is_active\":true,\"version\":1,\"created_at\":\"2026-04-08T00:00:00.000000Z\"}}",
+                            "name": "success"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "not found"
+                        }
+                    ]
+                },
+                {
+                    "name": "Get form by UUID",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/forms\/:uuid",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/forms\/:uuid",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c",
+                                    "description": "The UUID of the form."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns a single active form identified by its UUID.\nInactive forms return 404.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\",\"name\":\"Contact Us\",\"slug\":\"contact-us\",\"description\":\"A simple contact form\",\"is_active\":true,\"version\":1,\"created_at\":\"2026-04-08T00:00:00.000000Z\"}}",
+                            "name": "success"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "not found"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "MCP",
+            "description": "",
+            "item": [
+                {
+                    "name": "MCP JSON-RPC endpoint",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/mcp",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/mcp"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools\\\/call\",\"params\":{\"name\":\"list_forms\",\"arguments\":{\"limit\":20}}}"
+                        },
+                        "description": "Model Context Protocol server for AI agents. Methods: `initialize`, `ping`, `tools\/list`, `tools\/call`.\nTools and the abilities they need: `list_forms` and `get_form_schema` (`forms:read`), `create_form` (`forms:write`),\n`submit_form` (`submissions:write`), `list_submissions` (`submissions:read`). A tool call the token lacks the\nability for, or that fails, still answers HTTP 200 with `result.isError: true`."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"[{\\\"uuid\\\":\\\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\\\",\\\"name\\\":\\\"Contact\\\",\\\"slug\\\":\\\"contact-us\\\",\\\"type\\\":\\\"endpoint\\\",\\\"endpoint\\\":\\\"https:\\\/\\\/forms.example.com\\\/f\\\/contact-us\\\",\\\"is_encrypted\\\":false,\\\"has_webhook\\\":false,\\\"created_at\\\":\\\"2026-11-30T00:00:00.000000Z\\\"}]\"}]}}",
+                            "name": "tools\/call list_forms"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"Error executing tool create_form: Token is missing the 'forms:write' ability.\"}],\"isError\":true}}",
+                            "name": "tool call missing ability"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"code\":-32601,\"message\":\"Method not found: tools\/run\"}}",
+                            "name": "unknown method"
+                        },
+                        {
+                            "header": [],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": "unauthenticated"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Submissions",
+            "description": "\nEndpoints for creating and managing form submissions.\n`\/api\/v1\/submissions\/*` and `\/api\/v1\/forms\/{uuid}\/submissions` need a Bearer token; the `\/api\/v1\/public\/submissions\/*`\nguest routes need none and only reach unowned drafts.",
+            "item": [
+                {
+                    "name": "Create a submission",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/public\/submissions",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/public\/submissions"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"form_uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\"}"
+                        },
+                        "description": "Creates a new draft submission for the given form. The submission starts at step 1.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\"}}",
+                            "name": "created"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The selected form uuid is invalid.\",\"errors\":{\"form_uuid\":[\"The selected form uuid is invalid.\"]}}",
+                            "name": "invalid form"
+                        }
+                    ]
+                },
+                {
+                    "name": "Get submission details",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/public\/submissions\/:uuid",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/public\/submissions\/:uuid",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                                    "description": "The UUID of the submission."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns a submission with its current field values as a key-value map (field_code \u2192 value).",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"values\":{\"email\":\"user@example.com\",\"name\":\"Alice\"}}}",
+                            "name": "success"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "not found"
+                        }
+                    ]
+                },
+                {
+                    "name": "Update submission",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/public\/submissions\/:uuid",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/public\/submissions\/:uuid",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                                    "description": "The UUID of the submission."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"status\":\"completed\",\"meta\":[]}"
+                        },
+                        "description": "Updates the submission status and\/or meta data.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"completed\",\"current_step\":1,\"progress_percentage\":100,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\"}}",
+                            "name": "success"
+                        }
+                    ]
+                },
+                {
+                    "name": "Store field values",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/public\/submissions\/:uuid\/values",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/public\/submissions\/:uuid\/values",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                                    "description": "The UUID of the submission."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"values\":[\"architecto\"]}"
+                        },
+                        "description": "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID).",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"values\":{\"email\":\"user@example.com\"}}}",
+                            "name": "success"
+                        }
+                    ]
+                },
+                {
+                    "name": "Advance step",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/public\/submissions\/:uuid\/advance",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/public\/submissions\/:uuid\/advance",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                                    "description": "The UUID of the submission."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Moves the submission to the next step. Returns 422 if already on the last step.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"current_step\":2}",
+                            "name": "advanced"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Already on the last step.\"}",
+                            "name": "last step"
+                        }
+                    ]
+                },
+                {
+                    "name": "Retreat step",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/public\/submissions\/:uuid\/retreat",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/public\/submissions\/:uuid\/retreat",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                                    "description": "The UUID of the submission."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Moves the submission back to the previous step. Returns 422 if already on the first step.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"current_step\":1}",
+                            "name": "retreated"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Already on the first step.\"}",
+                            "name": "first step"
+                        }
+                    ]
+                },
+                {
+                    "name": "Evaluate conditions",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/public\/submissions\/:uuid\/conditions",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/public\/submissions\/:uuid\/conditions",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                                    "description": "The UUID of the submission."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Evaluates all field conditions for a submission based on its current values.\nReturns the visibility and required state of each field.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"field_id\":1,\"field_code\":\"email\",\"is_visible\":true,\"is_required\":true},{\"field_id\":2,\"field_code\":\"company\",\"is_visible\":false,\"is_required\":false}]}",
+                            "name": "success"
+                        }
+                    ]
+                },
+                {
+                    "name": "List submissions for a form",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/forms\/:uuid\/submissions",
+                            "query": [
+                                {
+                                    "key": "since",
+                                    "value": "2026-11-26T00%3A00%3A00Z",
+                                    "description": "ISO-8601 timestamp; returns submissions created strictly after this timestamp.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "completed",
+                                    "description": "Filter submissions by status (`completed`, `draft`, or `abandoned`).",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "25",
+                                    "description": "Results per page (default 25, max 100).",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "cursor",
+                                    "value": "architecto",
+                                    "description": "Opaque pagination cursor from `meta.next_cursor`.",
+                                    "disabled": false
+                                },
+                                {
+                                    "key": "include",
+                                    "value": "meta",
+                                    "description": "Set to `meta` to include sensitive metadata such as `ip`.",
+                                    "disabled": false
+                                }
+                            ],
+                            "raw": "{{baseUrl}}\/api\/v1\/forms\/:uuid\/submissions?since=2026-11-26T00%3A00%3A00Z&status=completed&per_page=25&cursor=architecto&include=meta",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c",
+                                    "description": "The UUID of the form."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns cursor-paginated submissions for a form owned by the authenticated token user, ordered newest first (`id desc`). Requires the `submissions:read` ability."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"completed\",\"current_step\":1,\"progress_percentage\":0,\"data\":{\"email\":\"alice@example.com\"},\"meta\":{\"source\":\"astro\"},\"created_at\":\"2026-11-26T00:00:00.000000Z\"}],\"links\":{\"first\":null,\"last\":null,\"prev\":null,\"next\":null},\"meta\":{\"path\":\"http:\/\/localhost\/api\/v1\/forms\/9e1a2b3c\/submissions\",\"per_page\":25,\"next_cursor\":null,\"prev_cursor\":null}}",
+                            "name": "success"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Invalid ability provided.\"}",
+                            "name": "missing submissions:read ability"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "form not found or not owned by user"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The since field must be a valid date.\"}",
+                            "name": "invalid query parameter"
+                        }
+                    ]
+                },
+                {
+                    "name": "Get submission details",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/submissions\/:uuid",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/submissions\/:uuid",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                                    "description": "The UUID of the submission."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns a submission with its current field values as a key-value map (field_code \u2192 value)."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"values\":{\"email\":\"user@example.com\",\"name\":\"Alice\"}}}",
+                            "name": "success"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "not found"
+                        }
+                    ]
+                },
+                {
+                    "name": "Evaluate conditions",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/submissions\/:uuid\/conditions",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/submissions\/:uuid\/conditions",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                                    "description": "The UUID of the submission."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Evaluates all field conditions for a submission based on its current values.\nReturns the visibility and required state of each field."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"field_id\":1,\"field_code\":\"email\",\"is_visible\":true,\"is_required\":true},{\"field_id\":2,\"field_code\":\"company\",\"is_visible\":false,\"is_required\":false}]}",
+                            "name": "success"
+                        }
+                    ]
+                },
+                {
+                    "name": "Create a submission",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/submissions",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/submissions"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"form_uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\"}"
+                        },
+                        "description": "Creates a new draft submission for the given form. The submission starts at step 1."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\"}}",
+                            "name": "created"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The selected form uuid is invalid.\",\"errors\":{\"form_uuid\":[\"The selected form uuid is invalid.\"]}}",
+                            "name": "invalid form"
+                        }
+                    ]
+                },
+                {
+                    "name": "Update submission",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/submissions\/:uuid",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/submissions\/:uuid",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                                    "description": "The UUID of the submission."
+                                }
+                            ]
+                        },
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"status\":\"completed\",\"meta\":[]}"
+                        },
+                        "description": "Updates the submission status and\/or meta data."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"completed\",\"current_step\":1,\"progress_percentage\":100,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\"}}",
+                            "name": "success"
+                        }
+                    ]
+                },
+                {
+                    "name": "Store field values",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/submissions\/:uuid\/values",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/submissions\/:uuid\/values",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                                    "description": "The UUID of the submission."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"values\":[\"architecto\"]}"
+                        },
+                        "description": "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID)."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"values\":{\"email\":\"user@example.com\"}}}",
+                            "name": "success"
+                        }
+                    ]
+                },
+                {
+                    "name": "Advance step",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/submissions\/:uuid\/advance",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/submissions\/:uuid\/advance",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                                    "description": "The UUID of the submission."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Moves the submission to the next step. Returns 422 if already on the last step."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"current_step\":2}",
+                            "name": "advanced"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Already on the last step.\"}",
+                            "name": "last step"
+                        }
+                    ]
+                },
+                {
+                    "name": "Retreat step",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/submissions\/:uuid\/retreat",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/submissions\/:uuid\/retreat",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                                    "description": "The UUID of the submission."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Moves the submission back to the previous step. Returns 422 if already on the first step."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"current_step\":1}",
+                            "name": "retreated"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"Already on the first step.\"}",
+                            "name": "first step"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Webhooks",
+            "description": "\nREST hook subscription management for automation integrations and custom apps.\nAll endpoints require authentication via a bearer token carrying the `webhooks:manage` ability.",
+            "item": [
+                {
+                    "name": "List webhook subscriptions",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/webhooks",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/webhooks"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns all webhook subscriptions belonging to the authenticated token user. Signing secrets are omitted after creation."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"data\":[{\"id\":\"8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b\",\"uuid\":\"8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b\",\"target_url\":\"https:\/\/hooks.example.com\/flowform\",\"form_uuid\":null,\"events\":[\"submission.created\"],\"source\":\"zapier\",\"is_active\":true,\"failure_count\":0,\"disabled_at\":null,\"created_at\":\"2026-11-27T00:00:00.000000Z\"}]}",
+                            "name": "success"
+                        },
+                        {
+                            "header": [],
+                            "code": 403,
+                            "body": "{\"message\":\"Invalid ability provided.\"}",
+                            "name": "missing webhooks:manage ability"
+                        }
+                    ]
+                },
+                {
+                    "name": "Create webhook subscription",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/webhooks",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/webhooks"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"target_url\":\"https:\\\/\\\/hooks.example.com\\\/flowform\",\"form_uuid\":\"6ff8f7f6-1eb3-3525-be4a-3932c805afed\",\"events\":[\"submission.created\"],\"source\":\"zapier\"}"
+                        },
+                        "description": "Registers a REST hook subscription for a specific owned form or all of the user's forms when `form_uuid` is omitted. The signing secret (`whsec_...`) is returned only in this creation response."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\"data\":{\"id\":\"8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b\",\"uuid\":\"8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b\",\"target_url\":\"https:\/\/hooks.example.com\/flowform\",\"form_uuid\":null,\"events\":[\"submission.created\"],\"source\":\"zapier\",\"is_active\":true,\"failure_count\":0,\"disabled_at\":null,\"created_at\":\"2026-11-27T00:00:00.000000Z\",\"secret\":\"whsec_example\"}}",
+                            "name": "created"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "form not found or not owned by user"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The target url points to a restricted internal or private network host.\"}",
+                            "name": "invalid target url or event"
+                        }
+                    ]
+                },
+                {
+                    "name": "Delete webhook subscription",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/webhooks\/:uuid",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/webhooks\/:uuid",
+                            "variable": [
+                                {
+                                    "id": "uuid",
+                                    "key": "uuid",
+                                    "value": "8b1e3f2a-4c5d-4e6f-9a0b-1c2d3e4f5a6b",
+                                    "description": "The UUID of the webhook subscription."
+                                }
+                            ]
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Unsubscribes and removes the webhook subscription belonging to the authenticated token user."
+                    },
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 204,
+                            "body": "{}",
+                            "name": "deleted"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\":\"Not Found\"}",
+                            "name": "subscription not found or not owned by user"
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "key",
+                "type": "string"
+            }
+        ]
+    }
+}
