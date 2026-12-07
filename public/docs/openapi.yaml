@@ -1328,7 +1328,7 @@ paths:
   /api/v1/public/submissions:
     post:
       summary: 'Create a submission'
-      operationId: createASubmission
+      operationId: guestCreateASubmission
       description: 'Creates a new draft submission for the given form. The submission starts at step 1.'
       parameters: []
       responses:
@@ -1412,7 +1412,7 @@ paths:
   '/api/v1/public/submissions/{uuid}':
     get:
       summary: 'Get submission details'
-      operationId: getSubmissionDetails
+      operationId: guestGetSubmissionDetails
       description: 'Returns a submission with its current field values as a key-value map (field_code → value).'
       parameters: []
       responses:
@@ -1482,7 +1482,7 @@ paths:
       security: []
     patch:
       summary: 'Update submission'
-      operationId: updateSubmission
+      operationId: guestUpdateSubmission
       description: 'Updates the submission status and/or meta data.'
       parameters: []
       responses:
@@ -1555,7 +1555,7 @@ paths:
   '/api/v1/public/submissions/{uuid}/values':
     post:
       summary: 'Store field values'
-      operationId: storeFieldValues
+      operationId: guestStoreFieldValues
       description: "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID)."
       parameters: []
       responses:
@@ -1635,7 +1635,7 @@ paths:
   '/api/v1/public/submissions/{uuid}/advance':
     post:
       summary: 'Advance step'
-      operationId: advanceStep
+      operationId: guestAdvanceStep
       description: 'Moves the submission to the next step. Returns 422 if already on the last step.'
       parameters: []
       responses:
@@ -1678,7 +1678,7 @@ paths:
   '/api/v1/public/submissions/{uuid}/retreat':
     post:
       summary: 'Retreat step'
-      operationId: retreatStep
+      operationId: guestRetreatStep
       description: 'Moves the submission back to the previous step. Returns 422 if already on the first step.'
       parameters: []
       responses:
@@ -1721,7 +1721,7 @@ paths:
   '/api/v1/public/submissions/{uuid}/conditions':
     get:
       summary: 'Evaluate conditions'
-      operationId: evaluateConditions
+      operationId: guestEvaluateConditions
       description: "Evaluates all field conditions for a submission based on its current values.\nReturns the visibility and required state of each field."
       parameters: []
       responses:
