@@ -43,10 +43,13 @@ The HTTP API has its own version (`/api/v1`, OpenAPI `1.0.0`) and stability prom
 - Social login matches emails case-insensitively and stores new social users' emails in lowercase (#127).
 - Changing an account's email address clears its verified status (#4).
 - The prod compose file and env template in `deploy/` match the real hosted layout: SHA-pinned images, sqlite in `/data`, and a health check (#91).
+- `.do/deploy.template.yaml` replaces `deploy-do.json`, which wasn't a format DigitalOcean reads (#9). `deploy/vps-deploy.sh` is removed (#91).
 
 ### Fixed
 
-- The Docker image failed to start under the stock `docker-compose.yml`, because supervisord's log directory was missing (#9).
+- The Docker image failed to start, because supervisord's log directory was missing (#9).
+- The stock `docker-compose.yml` passed only a fixed set of variables, so `MAIL_*`, social login and most `FLOWFORM_*` settings never reached the container. `.env.example` also left the published port out of `APP_URL`, so links in queued mail pointed at `http://localhost` (#9).
+- `/docs/` returned 404 on Docker installs, because the API reference was never generated into the image (#2).
 - Accounts created through social login weren't marked as email-verified (#4).
 - The compose file turned telemetry on by default, contradicting the opt-in default (#9).
 - The platform health checks pointed at `/api/v1/forms`; they now use `/up` (#9).
