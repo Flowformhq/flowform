@@ -156,6 +156,10 @@ vendor/bin/pint
 php artisan scribe:generate
 ```
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes and upgrade steps, and [GitHub Releases](https://github.com/Flowformhq/flowform/releases).
+
 ## License
 
 The FlowForm engine is dual-licensed:

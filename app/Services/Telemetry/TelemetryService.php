@@ -102,7 +102,7 @@ class TelemetryService implements TelemetryContract
 
     private function getAppVersion(): string
     {
-        return config('flowform.version', '0.1.0');
+        return config('flowform.version', '0.2.0');
     }
 
     private function getResponseVolumeBucket(): string
