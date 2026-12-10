@@ -32,6 +32,11 @@ class ComplianceTest extends TestCase
                 ],
                 'subprocessors',
             ]);
+
+        $this->assertStringStartsWith(
+            strtoupper((string) config('app.cipher')).' ',
+            $response->json('frameworks.HIPAA.technical_safeguards')['Encryption at Rest'],
+        );
     }
 
     public function test_unauthenticated_requests_cannot_access_gdpr_export_or_erasure(): void

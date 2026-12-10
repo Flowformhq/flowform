@@ -43,7 +43,7 @@ class ComplianceController extends Controller
                 'HIPAA' => [
                     'compliance_status' => 'Safeguards Implemented (45 CFR § 164.312)',
                     'technical_safeguards' => [
-                        'Encryption at Rest' => 'AES-256-GCM / Laravel Crypt',
+                        'Encryption at Rest' => 'AES-256-CBC with HMAC-SHA256 / Laravel Crypt',
                         'Encryption in Transit' => 'TLS 1.3 / HTTPS Strict Transport Security',
                         'Audit Controls (§ 164.312(b))' => 'Immutable audit logging for encrypted submission access',
                         'Automatic Logoff (§ 164.312(a)(2)(iii))' => 'Session lifetime inactivity controls',
