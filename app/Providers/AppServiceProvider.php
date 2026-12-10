@@ -25,6 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -43,7 +44,7 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        foreach ([Form::class, Step::class, Field::class, FieldOption::class, Condition::class, Entity::class, WebhookSubscription::class, NotificationChannel::class, MailSetting::class] as $model) {
+        foreach ([Form::class, Step::class, Field::class, FieldOption::class, Condition::class, Entity::class, WebhookSubscription::class, NotificationChannel::class, MailSetting::class, PersonalAccessToken::class] as $model) {
             $model::observe(ConfigAuditObserver::class);
         }
         User::observe(UserAuditObserver::class);

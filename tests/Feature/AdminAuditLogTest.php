@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Filament\Pages\ApiTokensPage;
 use App\Filament\Resources\AuditLogs\AuditLogResource;
 use App\Filament\Resources\AuditLogs\Pages\ListAuditLogs;
 use App\Models\AuditLog;
@@ -11,6 +12,8 @@ use App\Models\Form;
 use App\Models\Step;
 use App\Models\User;
 use App\Models\WebhookSubscription;
+use App\Support\TokenAbility;
+use Laravel\Sanctum\PersonalAccessToken;
 use Livewire\Livewire;
 
 /**
@@ -114,4 +117,22 @@ test('the audit log lists entries and is read-only', function () {
 
     expect(AuditLogResource::canCreate())->toBeFalse()
         ->and(array_keys(AuditLogResource::getPages()))->toBe(['index']);
+});
+
+test('API token issuance and revocation are recorded, but token use is not', function () {
+    $user = User::factory()->create();
+    $this->actingAs($user);
+
+    Livewire::test(ApiTokensPage::class)->callAction('create_token', data: [
+        'name' => 'Audited Integration',
+        'abilities' => [TokenAbility::FormsRead->value],
+    ]);
+
+    $token = PersonalAccessToken::where('name', 'Audited Integration')->sole();
+    $token->forceFill(['last_used_at' => now()])->save();
+
+    Livewire::test(ApiTokensPage::class)->callTableAction('revoke', $token);
+
+    expect(auditActions())->toBe(['personal_access_token.created', 'personal_access_token.deleted'])
+        ->and(AuditLog::where('auditable_id', $token->id)->pluck('user_id')->unique()->all())->toBe([$user->id]);
 });

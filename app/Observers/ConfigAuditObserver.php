@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 // Records changed attribute names only, never values: several audited columns hold secrets.
 class ConfigAuditObserver
 {
-    private const IGNORED = ['created_at', 'updated_at', 'failure_count'];
+    private const IGNORED = ['created_at', 'updated_at', 'failure_count', 'last_used_at'];
 
     public function created(Model $model): void
     {
