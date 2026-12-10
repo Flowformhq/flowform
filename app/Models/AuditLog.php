@@ -48,7 +48,7 @@ class AuditLog extends Model
         $req = $request ?? request();
 
         return static::create([
-            'user_id' => $user?->id ?? $req?->user()?->id,
+            'user_id' => $user?->id ?? $req?->user()?->id ?? auth()->id(),
             'action' => $action,
             'auditable_type' => $auditable ? get_class($auditable) : null,
             'auditable_id' => $auditable?->getKey(),
