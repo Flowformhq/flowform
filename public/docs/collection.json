@@ -900,7 +900,7 @@
                             "query": [
                                 {
                                     "key": "since",
-                                    "value": "2026-11-26T00%3A00%3A00Z",
+                                    "value": "2026-11-26T00:00:00Z",
                                     "description": "ISO-8601 timestamp; returns submissions created strictly after this timestamp.",
                                     "disabled": false
                                 },
