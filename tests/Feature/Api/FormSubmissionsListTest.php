@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\AuditLog;
 use App\Models\Form;
 use App\Models\Submission;
 use App\Models\User;
@@ -281,7 +282,7 @@ test('listing encrypted submissions records a decryption audit entry per returne
         'auditable_type' => Submission::class,
         'auditable_id' => $encrypted->id,
     ]);
-    $this->assertDatabaseCount('audit_logs', 1);
+    expect(AuditLog::where('action', 'submission.decrypted')->count())->toBe(1);
 });
 
 test('non-admin cannot list submissions of an ownerless form', function () {
