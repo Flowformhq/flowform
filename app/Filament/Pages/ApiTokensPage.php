@@ -77,13 +77,13 @@ class ApiTokensPage extends Page implements HasTable
                     ->modalHeading('Revoke API token?')
                     ->modalDescription('Any integration or script using this token will lose access immediately.')
                     ->action(function (PersonalAccessToken $record): void {
-                        $deleted = PersonalAccessToken::query()
+                        $token = PersonalAccessToken::query()
                             ->where('tokenable_type', User::class)
                             ->where('tokenable_id', (int) auth()->id())
                             ->whereKey($record->getKey())
-                            ->delete();
+                            ->first();
 
-                        if ($deleted > 0) {
+                        if ($token?->delete()) {
                             Notification::make()
                                 ->title('API token revoked')
                                 ->success()

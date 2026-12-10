@@ -4,6 +4,18 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\Condition;
+use App\Models\Entity;
+use App\Models\Field;
+use App\Models\FieldOption;
+use App\Models\Form;
+use App\Models\MailSetting;
+use App\Models\NotificationChannel;
+use App\Models\Step;
+use App\Models\User;
+use App\Models\WebhookSubscription;
+use App\Observers\ConfigAuditObserver;
+use App\Observers\UserAuditObserver;
 use App\Services\Telemetry\TelemetryContract;
 use App\Services\Telemetry\TelemetryService;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -13,6 +25,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -31,6 +44,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        foreach ([Form::class, Step::class, Field::class, FieldOption::class, Condition::class, Entity::class, WebhookSubscription::class, NotificationChannel::class, MailSetting::class, PersonalAccessToken::class] as $model) {
+            $model::observe(ConfigAuditObserver::class);
+        }
+        User::observe(UserAuditObserver::class);
+
         $proxies = (string) config('flowform.trusted_proxies');
         // "*" trusts only the immediate peer (Symfony's REMOTE_ADDR), not every IP: Laravel's own "*"
         // means 0.0.0.0/0, which takes the leftmost, client-controlled X-Forwarded-For entry.
