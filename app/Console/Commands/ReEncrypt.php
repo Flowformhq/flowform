@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Models\AuditLog;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Encryption\Encrypter;
@@ -61,20 +62,26 @@ class ReEncrypt extends Command
                             continue;
                         }
 
-                        if (! $dryRun) {
-                            // Matching the old ciphertext skips rows the app rewrote while this ran.
-                            DB::table($table)
-                                ->where('id', $row->id)
-                                ->where($column, $ciphertext)
-                                ->update([$column => $currentOnly->encryptString($plaintext)]);
+                        if ($dryRun) {
+                            $changed++;
+
+                            continue;
                         }
 
-                        $changed++;
+                        // Matching the old ciphertext skips rows the app rewrote while this ran.
+                        $changed += DB::table($table)
+                            ->where('id', $row->id)
+                            ->where($column, $ciphertext)
+                            ->update([$column => $currentOnly->encryptString($plaintext)]);
                     }
                 });
         }
 
         $this->info($dryRun ? "{$changed} values would be re-encrypted." : "Re-encrypted {$changed} values.");
+
+        if (! $dryRun) {
+            AuditLog::record('encryption.re_encrypted', details: ['re_encrypted' => $changed, 'undecryptable' => count($failed)]);
+        }
 
         if ($failed !== []) {
             $this->error('No configured key (APP_KEY or APP_PREVIOUS_KEYS) can decrypt: '.implode(', ', $failed));

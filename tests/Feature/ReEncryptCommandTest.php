@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\AuditLog;
 use App\Models\Form;
 use App\Models\MailSetting;
 use App\Models\NotificationChannel;
@@ -59,7 +60,8 @@ test('re-encrypts every encrypted column under the new key', function () {
         ->and($records['mail']->fresh()->password)->toBe('mail-password')
         ->and($records['mail']->fresh()->api_key)->toBe('mail-api-key')
         ->and($records['channel']->fresh()->config)->toBe(['webhook_url' => 'https://hooks.slack.com/services/T/B/X'])
-        ->and($records['webhook']->fresh()->secret)->toBe('webhook-secret');
+        ->and($records['webhook']->fresh()->secret)->toBe('webhook-secret')
+        ->and(AuditLog::where('action', 'encryption.re_encrypted')->sole()->details)->toBe(['re_encrypted' => 6, 'undecryptable' => 0]);
 });
 
 test('is idempotent: values already on the current key are left alone', function () {
@@ -85,7 +87,8 @@ test('dry run reports without writing', function () {
     useAppKeys(newAppKey(), [$old]);
     $this->artisan('flowform:re-encrypt --dry-run')->expectsOutputToContain('6 values would be re-encrypted')->assertSuccessful();
 
-    expect(DB::table('submissions')->value('data'))->toBe($before);
+    expect(DB::table('submissions')->value('data'))->toBe($before)
+        ->and(AuditLog::where('action', 'encryption.re_encrypted')->exists())->toBeFalse();
 });
 
 test('fails and leaves the value untouched when no configured key can decrypt it', function () {
