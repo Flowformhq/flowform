@@ -70,6 +70,30 @@ jobs:
           composer install --no-dev --prefer-dist --no-interaction --no-progress
           php artisan about
 
+  audit:
+    name: Dependency Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Audit Composer dependencies
+        run: composer audit --locked --no-interaction
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Audit npm dependencies
+        run: npm audit --package-lock-only
+
   docker:
     name: Docker Build
     runs-on: ubuntu-latest
