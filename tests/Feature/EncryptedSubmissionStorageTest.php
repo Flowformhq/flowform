@@ -4,20 +4,11 @@ declare(strict_types=1);
 
 use App\Models\Form;
 use App\Models\Submission;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 
-/**
- * Regression for #139: encrypted submissions store a Crypt base64
- * payload in submissions.data. That only works if `data` is not a
- * strict `json` column (Postgres/MySQL). Run suite on Postgres to
- * prove the fix; on SQLite this passes both before and after.
- */
-uses(RefreshDatabase::class);
-
 test('encrypted submission round-trips through storage', function (): void {
-    $form = Form::forceCreate([
-        'title' => 'Encrypted form',
+    $form = Form::create([
+        'name' => 'Encrypted form',
         'slug' => 'encrypted-'.Str::random(8),
         'is_encrypted' => true,
     ]);
@@ -37,8 +28,8 @@ test('encrypted submission round-trips through storage', function (): void {
 });
 
 test('plaintext submission still round-trips', function (): void {
-    $form = Form::forceCreate([
-        'title' => 'Plain form',
+    $form = Form::create([
+        'name' => 'Plain form',
         'slug' => 'plain-'.Str::random(8),
         'is_encrypted' => false,
     ]);

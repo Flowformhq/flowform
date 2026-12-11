@@ -8,14 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * submissions.data must hold BOTH plain JSON (unencrypted forms)
-     * and Laravel Crypt base64 payloads (encrypted forms, see
-     * Submission::setDataAttribute). A `json` column makes PostgreSQL/
-     * MySQL reject encrypted submissions; SQLite silently tolerates it,
-     * which hid the bug. longText accepts both shapes and existing
-     * rows remain readable through the existing accessor/mutator.
-     */
+    // `json` can't hold Crypt base64 payloads (encrypted forms) on Postgres/MySQL.
     public function up(): void
     {
         Schema::table('submissions', function (Blueprint $table) {
@@ -23,6 +16,7 @@ return new class extends Migration
         });
     }
 
+    // Not safely reversible once encrypted rows exist: ciphertext isn't valid JSON.
     public function down(): void
     {
         Schema::table('submissions', function (Blueprint $table) {
