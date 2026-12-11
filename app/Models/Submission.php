@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Services\ConditionEvaluator;
 use App\Services\ConditionResolver;
+use App\Services\WizardPath;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,6 +25,7 @@ class Submission extends Model
         'status',
         'is_encrypted',
         'current_step',
+        'step_history',
         'data',
         'meta',
     ];
@@ -31,6 +33,7 @@ class Submission extends Model
     protected $casts = [
         'is_encrypted' => 'boolean',
         'meta' => 'array',
+        'step_history' => 'array',
     ];
 
     /**
@@ -159,6 +162,7 @@ class Submission extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<SubmissionValue, $this> */
     public function values(): HasMany
     {
         return $this->hasMany(SubmissionValue::class);
@@ -186,30 +190,81 @@ class Submission extends Model
             ->first();
     }
 
+    public function branchPath(): WizardPath
+    {
+        $this->loadMissing(['form.steps', 'values.field']);
+        $answers = $this->values->filter(fn (SubmissionValue $value): bool => $value->field !== null)
+            ->mapWithKeys(fn (SubmissionValue $value): array => [$value->field->code => $value->value])
+            ->all();
+
+        return new WizardPath($this->form, $answers, $this->step_history ?? $this->legacyHistory($answers));
+    }
+
+    /**
+     * Drafts started before branching have no history: assume they followed the current rules up to their step.
+     *
+     * @param  array<string, mixed>  $answers
+     * @return list<int>
+     */
+    private function legacyHistory(array $answers): array
+    {
+        $path = (new WizardPath($this->form, $answers))->stepIds;
+        $current = $this->form->steps->firstWhere('step_number', $this->current_step);
+        $index = $current ? array_search($current->id, $path, true) : false;
+
+        return $index !== false
+            ? array_slice($path, 0, $index + 1)
+            : $this->form->steps->where('step_number', '<=', $this->current_step)->pluck('id')->values()->all();
+    }
+
     public function advanceStep(): bool
     {
-        $current = $this->currentStep();
-        if (! $current || $current->isLastStep()) {
+        $path = $this->branchPath();
+        $path->validateVisited();
+        if (! $path->next) {
             return false;
         }
 
-        $next = $current->nextStep();
-        $this->update(['current_step' => $next->step_number]);
+        $this->update([
+            'step_history' => [...$path->stepIds, $path->next->id],
+            'current_step' => $path->next->step_number,
+        ]);
 
         return true;
     }
 
     public function retreatStep(): bool
     {
-        $current = $this->currentStep();
-        if (! $current || $current->isFirstStep()) {
+        $history = $this->branchPath()->stepIds;
+        $stale = $this->step_history !== null && $history !== $this->step_history;
+        if (! $stale) {
+            array_pop($history);
+        }
+
+        if ($history === []) {
             return false;
         }
 
-        $previous = $current->previousStep();
-        $this->update(['current_step' => $previous->step_number]);
+        $this->update([
+            'step_history' => $history,
+            'current_step' => $this->form->steps->firstWhere('id', end($history))->step_number,
+        ]);
 
         return true;
+    }
+
+    /** Rewinds a draft's visited path to the steps that still match its answers and drops answers that are off the path. */
+    public function syncBranchPath(): void
+    {
+        $this->load('values.field');
+        if ($this->status !== 'draft' || $this->form->steps->isEmpty()) {
+            return;
+        }
+
+        $path = $this->branchPath();
+        $this->values()->whereNotIn('field_id', $path->answerFieldIds)->delete();
+        $this->update(['step_history' => $path->stepIds, 'current_step' => $path->currentStepNumber()]);
+        $this->unsetRelation('values');
     }
 
     public function isOnLastStep(): bool

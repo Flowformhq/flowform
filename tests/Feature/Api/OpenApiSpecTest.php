@@ -48,6 +48,24 @@ test('published OpenAPI spec is versioned 1.0.0', function () {
     expect(openApiSpec()['info']['version'])->toBe('1.0.0');
 });
 
+test('form schema describes branching rule items and nullable destinations', function () {
+    $operation = openApiOperations()['GET /api/v1/forms/{uuid}/schema'];
+    $data = $operation['responses'][200]['content']['application/json']['schema']['properties']['data'];
+    $branching = $data['properties']['steps']['items']['properties']['branching'];
+    $fields = $branching['items']['properties'];
+
+    expect($branching['type'])->toBe('array')
+        ->and($branching['items']['type'])->toBe('object')
+        ->and(array_map(fn (array $field): string => $field['type'], $fields))->toBe([
+            'depends_on_field_code' => 'string',
+            'operator' => 'string',
+            'value' => 'string',
+            'action' => 'string',
+            'target_step_number' => 'integer',
+            'order' => 'integer',
+        ]);
+});
+
 test('every registered api/v1 route is documented in the OpenAPI spec', function () {
     $documented = array_keys(openApiOperations());
     $missing = [];

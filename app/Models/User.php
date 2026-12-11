@@ -64,6 +64,7 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
+    /** @return HasMany<Form, $this> */
     public function forms(): HasMany
     {
         return $this->hasMany(Form::class);

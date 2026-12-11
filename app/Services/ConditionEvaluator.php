@@ -5,11 +5,18 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Condition;
+use App\Models\StepRule;
 
 class ConditionEvaluator
 {
-    public function evaluate(Condition $condition, ?string $submissionValue): bool
+    public const OPERATORS = ['equals', 'not_equals', 'contains', 'greater_than', 'less_than', 'in', 'not_in', 'empty', 'not_empty'];
+
+    public function evaluate(Condition|StepRule $condition, mixed $submissionValue): bool
     {
+        if ($submissionValue !== null && ! is_string($submissionValue)) {
+            $submissionValue = is_array($submissionValue) && $submissionValue === [] ? null : json_encode($submissionValue, JSON_THROW_ON_ERROR);
+        }
+
         return match ($condition->operator) {
             'equals' => $submissionValue === $condition->value,
             'not_equals' => $submissionValue !== $condition->value,

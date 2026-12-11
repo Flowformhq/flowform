@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Http\Resources\Api\StepRuleResource;
 use App\Models\Form;
 use App\Models\Step;
 use App\Models\Submission;
@@ -121,7 +122,7 @@ class McpServerService
                     ],
                     [
                         'name' => 'get_form_schema',
-                        'description' => 'Retrieve the full step-by-step field schema, validation rules, and server-side conditional logic for a form.',
+                        'description' => 'Retrieve the field schema, field conditions, and ordered skip and jump_to rules for each step of a form.',
                         'inputSchema' => [
                             'type' => 'object',
                             'properties' => [
@@ -260,7 +261,13 @@ class McpServerService
     {
         $identifier = $args['identifier'] ?? '';
         $form = $this->findVisibleForm($user, $identifier)
-            ->with(['steps.fields.fieldType', 'steps.fields.options', 'steps.fields.conditions'])
+            ->with([
+                'steps.fields.fieldType',
+                'steps.fields.options',
+                'steps.fields.conditions.dependsOnField',
+                'steps.branchingRules.dependsOnField',
+                'steps.branchingRules.targetStep',
+            ])
             ->firstOrFail();
 
         return [
@@ -277,6 +284,7 @@ class McpServerService
             'steps' => $form->steps->map(fn ($step) => [
                 'step_number' => $step->step_number,
                 'title' => $step->title,
+                'branching' => StepRuleResource::collection($step->branchingRules)->resolve(),
                 'fields' => $step->fields->map(fn ($field) => [
                     'code' => $field->code,
                     'label' => $field->label,
@@ -361,6 +369,18 @@ class McpServerService
         $submission->form_id = $form->id;
         $submission->user_id = $user->id;
         $submission->status = 'completed';
+        if ($form->isWizard() && $form->steps()->exists()) {
+            if (! is_array($args['data'] ?? null)) {
+                throw new \InvalidArgumentException('Wizard data must be an object keyed by field code.');
+            }
+
+            $path = new WizardPath($form, $args['data']);
+            $path->validateRequired();
+            $submission->step_history = $path->stepIds;
+            $submission->current_step = $path->currentStepNumber();
+            $data = $path->answers;
+        }
+
         $submission->is_encrypted = (bool) $form->is_encrypted;
         $submission->data = $data;
         $submission->meta = [

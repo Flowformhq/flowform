@@ -83,13 +83,21 @@ class FormController extends Controller
     /**
      * Get form schema
      *
-     * Returns the complete form schema including steps, fields, field types, options, conditions, and entities.
-     * This is the primary endpoint for rendering a form on the frontend.
-     * Only active forms are served; inactive forms return 404.
+     * Returns an active form's steps, fields, field types, options, conditions, and entities.
+     * Each step's `branching` array lists its rules in evaluation order (`order`, then creation); an empty array means
+     * sequential navigation.
+     * On advance, the first matching `jump_to` on the current step selects a destination.
+     * Otherwise, navigation continues to the next higher step number. Before entering any step,
+     * including a jump destination, a matching `skip` moves past it to the next higher step number.
+     * A `skip` rule reads a field from an earlier step; a `jump_to` rule reads a field from its own
+     * step or an earlier one. Retreat returns to the previous step the respondent actually visited.
      *
      * @urlParam uuid string required The UUID of the form. Example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
      *
-     * @response 200 scenario="success" {"data":{"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact Us","slug":"contact-us","description":"A simple contact form","is_active":true,"version":1,"created_at":"2026-04-08T00:00:00.000000Z","steps":[{"id":1,"step_number":1,"title":"Step 1","description":null,"is_visible":true,"meta":null,"fields":[{"id":1,"code":"email","label":"Email","placeholder":null,"description":null,"is_required":true,"is_repeatable":false,"order":1,"field_type":{"name":"text","component":"text-input"},"options":[],"conditions":[]}]}],"entities":[]}}
+     * @response 200 scenario="success" {"data":{"uuid":"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c","name":"Contact Us","slug":"contact-us","description":"A simple contact form","is_active":true,"version":1,"created_at":"2026-04-08T00:00:00.000000Z","steps":[
+     * {"id":1,"step_number":1,"title":"Contact","description":null,"is_visible":true,"meta":null,"branching":[{"depends_on_field_code":"email","operator":"contains","value":"@example.org","action":"jump_to","target_step_number":3,"order":1}],"fields":[{"id":1,"code":"email","label":"Email","placeholder":null,"description":null,"is_required":false,"is_repeatable":false,"order":1,"field_type":{"name":"text","component":"text-input"},"options":[],"conditions":[]}]},
+     * {"id":2,"step_number":2,"title":"Email preferences","description":null,"is_visible":true,"meta":null,"branching":[{"depends_on_field_code":"email","operator":"empty","value":null,"action":"skip","target_step_number":null,"order":1}],"fields":[]},
+     * {"id":3,"step_number":3,"title":"Review","description":null,"is_visible":true,"meta":null,"branching":[],"fields":[]}],"entities":[]}}
      * @response 404 scenario="not found" {"message":"Not Found"}
      */
     public function schema(string $uuid): FormSchemaResource
@@ -100,6 +108,8 @@ class FormController extends Controller
                 'steps.fields.fieldType',
                 'steps.fields.options',
                 'steps.fields.conditions.dependsOnField',
+                'steps.branchingRules.dependsOnField',
+                'steps.branchingRules.targetStep',
                 'entities',
             ])
             ->firstOrFail();

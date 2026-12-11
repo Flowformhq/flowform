@@ -83,7 +83,7 @@ class ComplianceController extends Controller
         $user = $request->user();
 
         $forms = Form::where('user_id', $user->id)
-            ->with(['steps.fields', 'steps.conditions'])
+            ->with(['steps.fields.conditions'])
             ->get();
 
         $userFormIds = $forms->pluck('id');
