@@ -372,15 +372,24 @@ class Form extends Model
             : $this->steps()->count();
     }
 
-    /** @param list<int|string> $stepIds */
+    /**
+     * Steps missing from $stepIds, such as rows filtered out of a table, keep their positions.
+     *
+     * @param  list<int|string>  $stepIds
+     */
     public function reorderSteps(array $stepIds): void
     {
-        $stepIds = array_map(intval(...), $stepIds);
+        $current = $this->steps()->pluck('id')->all();
+        $listed = array_values(array_intersect(array_map(intval(...), $stepIds), $current));
+        $queue = $listed;
+        $stepIds = array_map(function (int $id) use ($listed, &$queue): int {
+            return in_array($id, $listed, true) ? array_shift($queue) : $id;
+        }, $current);
         if ($stepIds === []) {
             return;
         }
 
-        StepRule::ensureForwardJumps(array_combine($stepIds, range(1, count($stepIds))));
+        StepRule::ensureValidGraph($this->id, array_combine($stepIds, range(1, count($stepIds))));
 
         DB::transaction(function () use ($stepIds) {
             foreach ($stepIds as $index => $stepId) {

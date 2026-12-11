@@ -99,8 +99,7 @@ class SubmissionController extends Controller
     /**
      * Create a submission
      *
-     * Creates a new draft submission for the given form. The submission starts on the first step of its branch path,
-     * which is step 1 unless a `skip` rule passes over it.
+     * Creates a new draft submission for the given form. The submission starts at step 1.
      *
      * @authenticated
      *

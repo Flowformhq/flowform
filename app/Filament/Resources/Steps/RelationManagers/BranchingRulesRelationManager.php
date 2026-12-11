@@ -41,8 +41,9 @@ class BranchingRulesRelationManager extends RelationManager
             ->components([
                 Select::make('depends_on_field_id')
                     ->label('When field')
-                    ->options(fn (): array => $step->branchFields()->pluck('label', 'id')->all())
-                    ->in(fn (): array => $step->branchFields()->pluck('id')->all())
+                    ->helperText('Skip rules can use fields from earlier steps; jump rules can also use this step\'s fields.')
+                    ->options(fn (Get $get): array => $step->branchFields($get('action'))->pluck('label', 'id')->all())
+                    ->in(fn (Get $get): array => $step->branchFields($get('action'))->pluck('id')->all())
                     ->required()
                     ->searchable(),
                 Select::make('operator')

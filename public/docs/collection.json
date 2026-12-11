@@ -382,7 +382,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "Returns an active form's steps, fields, field types, options, conditions, and entities.\nEach step's `branching` array lists its rules in evaluation order (`order`, then creation); an empty array means\nsequential navigation.\nOn advance, the first matching `jump_to` on the current step selects a destination.\nOtherwise, navigation continues to the next higher step number. Before entering any step,\nincluding the first step or a jump destination, a matching `skip` moves past it to the next\nhigher step number. Retreat returns to the previous step the respondent actually visited.",
+                        "description": "Returns an active form's steps, fields, field types, options, conditions, and entities.\nEach step's `branching` array lists its rules in evaluation order (`order`, then creation); an empty array means\nsequential navigation.\nOn advance, the first matching `jump_to` on the current step selects a destination.\nOtherwise, navigation continues to the next higher step number. Before entering any step,\nincluding a jump destination, a matching `skip` moves past it to the next higher step number.\nA `skip` rule reads a field from an earlier step; a `jump_to` rule reads a field from its own\nstep or an earlier one. Retreat returns to the previous step the respondent actually visited.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -589,7 +589,7 @@
                             "mode": "raw",
                             "raw": "{\"form_uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\"}"
                         },
-                        "description": "Creates a new draft submission for the given form. The submission starts on the first step of its branch path,\nwhich is step 1 unless a `skip` rule passes over it.",
+                        "description": "Creates a new draft submission for the given form. The submission starts at step 1.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -1102,7 +1102,7 @@
                             "mode": "raw",
                             "raw": "{\"form_uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\"}"
                         },
-                        "description": "Creates a new draft submission for the given form. The submission starts on the first step of its branch path,\nwhich is step 1 unless a `skip` rule passes over it."
+                        "description": "Creates a new draft submission for the given form. The submission starts at step 1."
                     },
                     "response": [
                         {

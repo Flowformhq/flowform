@@ -88,8 +88,9 @@ class FormController extends Controller
      * sequential navigation.
      * On advance, the first matching `jump_to` on the current step selects a destination.
      * Otherwise, navigation continues to the next higher step number. Before entering any step,
-     * including the first step or a jump destination, a matching `skip` moves past it to the next
-     * higher step number. Retreat returns to the previous step the respondent actually visited.
+     * including a jump destination, a matching `skip` moves past it to the next higher step number.
+     * A `skip` rule reads a field from an earlier step; a `jump_to` rule reads a field from its own
+     * step or an earlier one. Retreat returns to the previous step the respondent actually visited.
      *
      * @urlParam uuid string required The UUID of the form. Example: 9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c
      *

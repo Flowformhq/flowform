@@ -44,6 +44,8 @@ class Field extends Model
             if ($field->isDirty('form_id') || ! $field->step()->where('form_id', $field->form_id)->exists()) {
                 throw ValidationException::withMessages(['form_id' => 'A branching rule uses this field on its current form.']);
             }
+
+            StepRule::ensureValidGraph($field->form_id, [], [$field->id => $field->step_id]);
         });
     }
 

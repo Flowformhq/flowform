@@ -815,7 +815,7 @@ paths:
     get:
       summary: 'Get form schema'
       operationId: getFormSchema
-      description: "Returns an active form's steps, fields, field types, options, conditions, and entities.\nEach step's `branching` array lists its rules in evaluation order (`order`, then creation); an empty array means\nsequential navigation.\nOn advance, the first matching `jump_to` on the current step selects a destination.\nOtherwise, navigation continues to the next higher step number. Before entering any step,\nincluding the first step or a jump destination, a matching `skip` moves past it to the next\nhigher step number. Retreat returns to the previous step the respondent actually visited."
+      description: "Returns an active form's steps, fields, field types, options, conditions, and entities.\nEach step's `branching` array lists its rules in evaluation order (`order`, then creation); an empty array means\nsequential navigation.\nOn advance, the first matching `jump_to` on the current step selects a destination.\nOtherwise, navigation continues to the next higher step number. Before entering any step,\nincluding a jump destination, a matching `skip` moves past it to the next higher step number.\nA `skip` rule reads a field from an earlier step; a `jump_to` rule reads a field from its own\nstep or an earlier one. Retreat returns to the previous step the respondent actually visited."
       parameters: []
       responses:
         200:
@@ -1426,7 +1426,7 @@ paths:
     post:
       summary: 'Create a submission'
       operationId: guestCreateASubmission
-      description: "Creates a new draft submission for the given form. The submission starts on the first step of its branch path,\nwhich is step 1 unless a `skip` rule passes over it."
+      description: 'Creates a new draft submission for the given form. The submission starts at step 1.'
       parameters: []
       responses:
         201:
@@ -2377,7 +2377,7 @@ paths:
     post:
       summary: 'Create a submission'
       operationId: createASubmission
-      description: "Creates a new draft submission for the given form. The submission starts on the first step of its branch path,\nwhich is step 1 unless a `skip` rule passes over it."
+      description: 'Creates a new draft submission for the given form. The submission starts at step 1.'
       parameters: []
       responses:
         201:

@@ -38,8 +38,10 @@ class StepRule extends Model
                 'order' => ['required', 'integer', 'min:0'],
             ])->validate();
 
-            if (! $step->branchFields()->whereKey($rule->depends_on_field_id)->exists()) {
-                throw ValidationException::withMessages(['depends_on_field_id' => 'Choose a field on this form.']);
+            if (! $step->branchFields($rule->action)->whereKey($rule->depends_on_field_id)->exists()) {
+                throw ValidationException::withMessages(['depends_on_field_id' => $rule->action === 'skip'
+                    ? 'A skip rule must use a field from an earlier step of this form.'
+                    : 'A jump rule must use a field from this step or an earlier step of this form.']);
             }
 
             if ($rule->action === 'jump_to' && ! $step->forwardSteps()->whereKey($rule->target_step_id)->exists()) {
@@ -66,19 +68,30 @@ class StepRule extends Model
         return $this->belongsTo(Step::class, 'target_step_id');
     }
 
-    /** @param array<int, int> $positions */
-    public static function ensureForwardJumps(array $positions): void
+    /**
+     * Rejects step or field changes that would leave a rule reading an answer the path has not collected yet,
+     * or a jump that no longer points forward.
+     *
+     * @param  array<int, int>  $positions  step id => new step number
+     * @param  array<int, int|null>  $fieldSteps  field id => new step id
+     */
+    public static function ensureValidGraph(int $formId, array $positions = [], array $fieldSteps = []): void
     {
-        $changed = array_keys($positions);
-        $jumps = self::query()->whereNotNull('target_step_id')
-            ->where(fn ($query) => $query->whereIn('step_id', $changed)->orWhereIn('target_step_id', $changed))
-            ->with(['step', 'targetStep'])
-            ->get();
+        $numbers = array_replace(Step::where('form_id', $formId)->pluck('step_number', 'id')->all(), $positions);
+        $rules = self::query()->whereIn('step_id', array_keys($numbers))->with('dependsOnField')->get();
 
-        foreach ($jumps as $jump) {
-            $source = $positions[$jump->step_id] ?? $jump->step->step_number;
-            $target = $positions[$jump->target_step_id] ?? $jump->targetStep->step_number;
-            if ($target <= $source) {
+        foreach ($rules as $rule) {
+            $source = $numbers[$rule->step_id];
+            $fieldStepId = array_key_exists($rule->depends_on_field_id, $fieldSteps)
+                ? $fieldSteps[$rule->depends_on_field_id]
+                : $rule->dependsOnField?->step_id;
+            $answeredAt = $numbers[$fieldStepId] ?? null;
+
+            if ($answeredAt === null || $answeredAt > $source || ($rule->action === 'skip' && $answeredAt === $source)) {
+                throw ValidationException::withMessages(['step_number' => 'A branching rule would depend on a field that is answered later.']);
+            }
+
+            if ($rule->action === 'jump_to' && ($numbers[$rule->target_step_id] ?? 0) <= $source) {
                 throw ValidationException::withMessages(['step_number' => 'Each jump must point to a later step.']);
             }
         }

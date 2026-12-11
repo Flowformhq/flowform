@@ -179,27 +179,27 @@ test('REST and MCP form schemas expose ordered branch rules by field code and st
     $finish = $form->steps()->create(['title' => 'Finish', 'step_number' => 8]);
     $type = FieldType::create(['name' => 'text', 'component' => 'text-input']);
     $field = $form->fields()->create(['step_id' => $start->id, 'field_type_id' => $type->id, 'code' => 'route', 'label' => 'Route']);
-    $start->branchingRules()->create(['depends_on_field_id' => $field->id, 'operator' => 'not_empty', 'action' => 'skip', 'order' => 2]);
     $start->branchingRules()->create(['depends_on_field_id' => $field->id, 'operator' => 'equals', 'value' => 'express', 'action' => 'jump_to', 'target_step_id' => $finish->id, 'order' => 1]);
     $start->branchingRules()->create(['depends_on_field_id' => $field->id, 'operator' => 'equals', 'value' => 'fast', 'action' => 'jump_to', 'target_step_id' => $finish->id, 'order' => 1]);
+    $finish->branchingRules()->create(['depends_on_field_id' => $field->id, 'operator' => 'not_empty', 'action' => 'skip', 'order' => 2]);
 
     $rules = [
         ['depends_on_field_code' => 'route', 'operator' => 'equals', 'value' => 'express', 'action' => 'jump_to', 'target_step_number' => 8, 'order' => 1],
         ['depends_on_field_code' => 'route', 'operator' => 'equals', 'value' => 'fast', 'action' => 'jump_to', 'target_step_number' => 8, 'order' => 1],
-        ['depends_on_field_code' => 'route', 'operator' => 'not_empty', 'value' => null, 'action' => 'skip', 'target_step_number' => null, 'order' => 2],
     ];
+    $skip = [['depends_on_field_code' => 'route', 'operator' => 'not_empty', 'value' => null, 'action' => 'skip', 'target_step_number' => null, 'order' => 2]];
 
     $this->getJson("/api/v1/forms/{$form->uuid}/schema")
         ->assertOk()
         ->assertJsonPath('data.steps.0.branching', $rules)
-        ->assertJsonPath('data.steps.1.branching', []);
+        ->assertJsonPath('data.steps.1.branching', $skip);
 
     Sanctum::actingAs($owner, ['forms:read']);
     $response = $this->postJson('/api/v1/mcp', mcpToolCall('get_form_schema', ['identifier' => $form->slug]))->assertOk();
     $steps = mcpToolResult($response)['steps'];
 
     expect($steps[0]['branching'])->toBe($rules)
-        ->and($steps[1]['branching'])->toBe([]);
+        ->and($steps[1]['branching'])->toBe($skip);
 });
 
 test('POST /api/v1/mcp rejects unauthenticated requests', function (string $method) {

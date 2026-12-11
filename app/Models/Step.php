@@ -39,7 +39,7 @@ class Step extends Model
             }
 
             if ($step->isDirty('step_number')) {
-                StepRule::ensureForwardJumps([$step->id => (int) $step->step_number]);
+                StepRule::ensureValidGraph($step->form_id, [$step->id => (int) $step->step_number]);
             }
         });
     }
@@ -62,11 +62,16 @@ class Step extends Model
         return $this->hasMany(StepRule::class)->orderBy('order')->orderBy('id');
     }
 
-    /** @return Builder<Field> */
-    public function branchFields(): Builder
+    /**
+     * Fields a rule on this step can read: skip rules run before the step is shown, jump rules after it is answered.
+     *
+     * @return Builder<Field>
+     */
+    public function branchFields(?string $action): Builder
     {
         return Field::query()->where('form_id', $this->form_id)
-            ->whereHas('step', fn ($query) => $query->where('form_id', $this->form_id));
+            ->whereHas('step', fn ($query) => $query->where('form_id', $this->form_id)
+                ->where('step_number', $action === 'skip' ? '<' : '<=', $this->step_number));
     }
 
     /** @return Builder<self> */

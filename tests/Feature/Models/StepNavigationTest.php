@@ -126,3 +126,12 @@ test('form reorderSteps updates step numbers', function () {
         ->and($step1->fresh()->step_number)->toBe(2)
         ->and($step2->fresh()->step_number)->toBe(3);
 });
+
+test('form reorderSteps keeps steps missing from a partial order in place', function () {
+    $form = Form::create(['name' => 'Test Form']);
+    [$step1, $step2, $step3] = collect([1, 2, 3])->map(fn (int $n) => Step::create(['form_id' => $form->id, 'step_number' => $n, 'title' => "Step {$n}"]));
+
+    $form->reorderSteps([$step3->id, $step1->id]);
+
+    expect($form->steps()->pluck('id')->all())->toBe([$step3->id, $step2->id, $step1->id]);
+});

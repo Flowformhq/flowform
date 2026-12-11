@@ -10,6 +10,7 @@ use App\Filament\Resources\Steps\StepResource;
 use App\Models\FieldType;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -52,14 +53,13 @@ test('the step editor lets the form owner create, edit and delete branching rule
     $manager->assertCanSeeTableRecords([$rule])
         ->callAction(TestAction::make('edit')->table($rule), [
             'operator' => 'empty',
-            'action' => 'skip',
             'order' => 1,
         ])->assertHasNoActionErrors();
 
     $rule->refresh();
-    expect($rule->action)->toBe('skip')
+    expect($rule->action)->toBe('jump_to')
         ->and($rule->operator)->toBe('empty')
-        ->and($rule->target_step_id)->toBeNull()
+        ->and($rule->target_step_id)->toBe($this->finish->id)
         ->and($rule->value)->toBeNull()
         ->and($rule->order)->toBe(1);
 
@@ -67,6 +67,18 @@ test('the step editor lets the form owner create, edit and delete branching rule
         ->assertCanNotSeeTableRecords([$rule]);
     expect($this->start->branchingRules()->exists())->toBeFalse();
 });
+
+test('a skip rule reads earlier answers and stores no target', function () {
+    $finishManager = ['ownerRecord' => $this->finish, 'pageClass' => EditStep::class];
+    Livewire::test(BranchingRulesRelationManager::class, $finishManager)
+        ->callAction(TestAction::make('create')->table(), ['action' => 'skip'] + $this->jump)
+        ->assertHasNoActionErrors();
+
+    $rule = $this->finish->branchingRules()->sole();
+    expect($rule->action)->toBe('skip')->and($rule->target_step_id)->toBeNull();
+
+    $this->field->update(['step_id' => $this->finish->id]);
+})->throws(ValidationException::class);
 
 test('the branch editor enforces its form and forward target choices', function () {
     $other = $this->owner->forms()->create(['name' => 'Other form']);

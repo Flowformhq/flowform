@@ -71,11 +71,42 @@ test('a jump target and consecutive steps can be skipped and fall-through follow
     $this->postJson("{$url}/advance")->assertOk()->assertJsonPath('current_step', 3);
 });
 
-test('a submission opens on its first reachable step', function () {
-    branchRule($this->start, $this->route, 'empty', null);
-    $uuid = $this->postJson($this->base, ['form_uuid' => $this->form->uuid])
-        ->assertCreated()->assertJsonPath('data.current_step', 3)->json('data.uuid');
-    $this->postJson("{$this->base}/{$uuid}/retreat")->assertUnprocessable();
+test('a draft whose rules changed under it is brought back onto the current path', function () {
+    branchRule($this->start, $this->route, 'equals', 'fast', $this->review);
+    $uuid = $this->postJson($this->base, ['form_uuid' => $this->form->uuid])->json('data.uuid');
+    $url = "{$this->base}/{$uuid}";
+    $this->postJson("{$url}/values", ['values' => [['field_code' => 'route', 'value' => 'fast']]])->assertOk();
+    $this->postJson("{$url}/advance")->assertOk()->assertJsonPath('current_step', 5);
+
+    $this->start->branchingRules()->delete();
+    $this->postJson("{$url}/retreat")->assertOk()->assertJsonPath('current_step', 1);
+    $this->postJson("{$url}/retreat")->assertUnprocessable();
+    $this->postJson("{$url}/advance")->assertOk()->assertJsonPath('current_step', 3);
+});
+
+test('a draft started before branching follows the current rules from its step', function () {
+    $submission = Submission::create(['form_id' => $this->form->id, 'status' => 'draft', 'current_step' => 5]);
+    $submission->values()->create(['field_id' => $this->route->id, 'value' => 'fast']);
+    branchRule($this->start, $this->route, 'equals', 'fast', $this->review);
+    $url = "{$this->base}/{$submission->uuid}";
+
+    $this->postJson("{$url}/advance")->assertOk()->assertJsonPath('current_step', 7);
+    $this->postJson("{$url}/retreat")->assertOk()->assertJsonPath('current_step', 5);
+    $this->postJson("{$url}/retreat")->assertOk()->assertJsonPath('current_step', 1);
+});
+
+test('editing a completed submission keeps answers that are off its path', function () {
+    $owner = User::factory()->create();
+    $this->form->update(['user_id' => $owner->id]);
+    branchField($this->details, 'details');
+    branchRule($this->start, $this->route, 'equals', 'fast', $this->finish);
+    $submission = Submission::create(['form_id' => $this->form->id, 'status' => 'completed', 'current_step' => 7, 'step_history' => [$this->start->id, $this->finish->id]]);
+    Sanctum::actingAs($owner, ['*']);
+
+    $this->postJson("/api/v1/submissions/{$submission->uuid}/values", ['values' => [
+        ['field_code' => 'route', 'value' => 'fast'],
+        ['field_code' => 'details', 'value' => 'kept'],
+    ]])->assertOk()->assertJsonPath('data.values', ['route' => 'fast', 'details' => 'kept']);
 });
 
 test('advance and completion validate visible visited fields and discard hidden and off-path answers', function () {

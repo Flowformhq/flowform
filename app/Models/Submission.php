@@ -196,10 +196,25 @@ class Submission extends Model
         $answers = $this->values->filter(fn (SubmissionValue $value): bool => $value->field !== null)
             ->mapWithKeys(fn (SubmissionValue $value): array => [$value->field->code => $value->value])
             ->all();
-        $history = $this->step_history ?? $this->form->steps
-            ->where('step_number', '<=', $this->current_step)->pluck('id')->values()->all();
 
-        return new WizardPath($this->form, $answers, $history);
+        return new WizardPath($this->form, $answers, $this->step_history ?? $this->legacyHistory($answers));
+    }
+
+    /**
+     * Drafts started before branching have no history: assume they followed the current rules up to their step.
+     *
+     * @param  array<string, mixed>  $answers
+     * @return list<int>
+     */
+    private function legacyHistory(array $answers): array
+    {
+        $path = (new WizardPath($this->form, $answers))->stepIds;
+        $current = $this->form->steps->firstWhere('step_number', $this->current_step);
+        $index = $current ? array_search($current->id, $path, true) : false;
+
+        return $index !== false
+            ? array_slice($path, 0, $index + 1)
+            : $this->form->steps->where('step_number', '<=', $this->current_step)->pluck('id')->values()->all();
     }
 
     public function advanceStep(): bool
@@ -221,11 +236,15 @@ class Submission extends Model
     public function retreatStep(): bool
     {
         $history = $this->branchPath()->stepIds;
-        if (count($history) < 2) {
+        $stale = $this->step_history !== null && $history !== $this->step_history;
+        if (! $stale) {
+            array_pop($history);
+        }
+
+        if ($history === []) {
             return false;
         }
 
-        array_pop($history);
         $this->update([
             'step_history' => $history,
             'current_step' => $this->form->steps->firstWhere('id', end($history))->step_number,
@@ -234,11 +253,11 @@ class Submission extends Model
         return true;
     }
 
-    /** Rewinds the visited path to the steps that still match the answers and drops answers that are off the path. */
+    /** Rewinds a draft's visited path to the steps that still match its answers and drops answers that are off the path. */
     public function syncBranchPath(): void
     {
         $this->load('values.field');
-        if ($this->form->steps->isEmpty()) {
+        if ($this->status !== 'draft' || $this->form->steps->isEmpty()) {
             return;
         }
 

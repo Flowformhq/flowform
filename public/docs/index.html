@@ -1308,8 +1308,9 @@ Each step's <code>branching</code> array lists its rules in evaluation order (<c
 sequential navigation.
 On advance, the first matching <code>jump_to</code> on the current step selects a destination.
 Otherwise, navigation continues to the next higher step number. Before entering any step,
-including the first step or a jump destination, a matching <code>skip</code> moves past it to the next
-higher step number. Retreat returns to the previous step the respondent actually visited.</p>
+including a jump destination, a matching <code>skip</code> moves past it to the next higher step number.
+A <code>skip</code> rule reads a field from an earlier step; a <code>jump_to</code> rule reads a field from its own
+step or an earlier one. Retreat returns to the previous step the respondent actually visited.</p>
 
 <span id="example-requests-GETapi-v1-forms--uuid--schema">
 <blockquote>Example request:</blockquote>
@@ -2068,8 +2069,7 @@ guest routes need none and only reach unowned drafts.</p>
 <p>
 </p>
 
-<p>Creates a new draft submission for the given form. The submission starts on the first step of its branch path,
-which is step 1 unless a <code>skip</code> rule passes over it.</p>
+<p>Creates a new draft submission for the given form. The submission starts at step 1.</p>
 
 <span id="example-requests-POSTapi-v1-public-submissions">
 <blockquote>Example request:</blockquote>
@@ -3649,8 +3649,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Creates a new draft submission for the given form. The submission starts on the first step of its branch path,
-which is step 1 unless a <code>skip</code> rule passes over it.</p>
+<p>Creates a new draft submission for the given form. The submission starts at step 1.</p>
 
 <span id="example-requests-POSTapi-v1-submissions">
 <blockquote>Example request:</blockquote>
