@@ -21,6 +21,7 @@ class ReEncrypt extends Command
     /** @var list<array{0: string, 1: string, 2?: string}> table, column, optional boolean flag column */
     private const COLUMNS = [
         ['forms', 'captcha_secret'],
+        ['forms', 'webhook_secret'],
         ['mail_settings', 'password'],
         ['mail_settings', 'api_key'],
         ['notification_channels', 'config'],

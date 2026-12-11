@@ -40,6 +40,7 @@ class Form extends Model
 
     protected $hidden = [
         'captcha_secret',
+        'webhook_secret',
         'endpoint_secret_hash',
     ];
 
@@ -48,6 +49,7 @@ class Form extends Model
         'is_encrypted' => 'boolean',
         'encrypted_fields' => 'array',
         'captcha_secret' => 'encrypted',
+        'webhook_secret' => 'encrypted',
         'endpoint_secret_required' => 'boolean',
     ];
 

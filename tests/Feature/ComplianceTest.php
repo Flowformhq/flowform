@@ -61,6 +61,7 @@ class ComplianceTest extends TestCase
             'user_id' => $user->id,
             'name' => 'Intake Form',
             'slug' => 'intake',
+            'webhook_secret' => 'intake-signing-key',
             'type' => 'endpoint',
             'is_active' => true,
         ]);
@@ -106,6 +107,7 @@ class ComplianceTest extends TestCase
             ->assertHeader('Content-Disposition')
             ->assertJsonPath('tenant.email', $user->email)
             ->assertJsonCount(1, 'forms')
+            ->assertJsonMissingPath('forms.0.webhook_secret')
             ->assertJsonMissingPath('submissions')
             ->assertJsonCount(2, 'submissions_received')
             ->assertJsonCount(1, 'submissions_made')

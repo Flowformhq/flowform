@@ -64,6 +64,7 @@ test('MCP server create_form tool programmatically creates form', function () {
                 'slug' => 'ai-generated-intake',
                 'type' => 'endpoint',
                 'is_encrypted' => true,
+                'webhook_url' => 'https://93.184.216.34/hook',
             ],
         ],
     ]), $user);
@@ -75,6 +76,11 @@ test('MCP server create_form tool programmatically creates form', function () {
     expect($data['message'])->toEqual('Form created successfully');
     expect($data['form']['slug'])->toEqual('ai-generated-intake');
     expect($data['form']['is_encrypted'])->toBeTrue();
+    $form = Form::where('slug', 'ai-generated-intake')->sole();
+    expect($form->webhook_secret)->toStartWith('whsec_')
+        ->and($form->getRawOriginal('webhook_secret'))->not->toBe($form->webhook_secret)
+        ->and($data['form'])->not->toHaveKey('webhook_secret')
+        ->and($text)->not->toContain($form->webhook_secret);
 
     $this->assertDatabaseHas('forms', [
         'user_id' => $user->id,
