@@ -192,7 +192,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: December 10, 2026</li>
+        <li>Last updated: December 11, 2026</li>
     </ul>
 </div>
 
@@ -1303,9 +1303,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>
 </p>
 
-<p>Returns the complete form schema including steps, fields, field types, options, conditions, and entities.
-This is the primary endpoint for rendering a form on the frontend.
-Only active forms are served; inactive forms return 404.</p>
+<p>Returns an active form's steps, fields, field types, options, conditions, and entities.
+Each step's <code>branching</code> array lists its rules in evaluation order (<code>order</code>, then creation); an empty array means
+sequential navigation.
+On advance, the first matching <code>jump_to</code> on the current step selects a destination.
+Otherwise, navigation continues to the next higher step number. Before entering any step,
+including the first step or a jump destination, a matching <code>skip</code> moves past it to the next
+higher step number. Retreat returns to the previous step the respondent actually visited.</p>
 
 <span id="example-requests-GETapi-v1-forms--uuid--schema">
 <blockquote>Example request:</blockquote>
@@ -1355,10 +1359,20 @@ fetch(url, {
             {
                 &quot;id&quot;: 1,
                 &quot;step_number&quot;: 1,
-                &quot;title&quot;: &quot;Step 1&quot;,
+                &quot;title&quot;: &quot;Contact&quot;,
                 &quot;description&quot;: null,
                 &quot;is_visible&quot;: true,
                 &quot;meta&quot;: null,
+                &quot;branching&quot;: [
+                    {
+                        &quot;depends_on_field_code&quot;: &quot;email&quot;,
+                        &quot;operator&quot;: &quot;contains&quot;,
+                        &quot;value&quot;: &quot;@example.org&quot;,
+                        &quot;action&quot;: &quot;jump_to&quot;,
+                        &quot;target_step_number&quot;: 3,
+                        &quot;order&quot;: 1
+                    }
+                ],
                 &quot;fields&quot;: [
                     {
                         &quot;id&quot;: 1,
@@ -1366,7 +1380,7 @@ fetch(url, {
                         &quot;label&quot;: &quot;Email&quot;,
                         &quot;placeholder&quot;: null,
                         &quot;description&quot;: null,
-                        &quot;is_required&quot;: true,
+                        &quot;is_required&quot;: false,
                         &quot;is_repeatable&quot;: false,
                         &quot;order&quot;: 1,
                         &quot;field_type&quot;: {
@@ -1377,6 +1391,35 @@ fetch(url, {
                         &quot;conditions&quot;: []
                     }
                 ]
+            },
+            {
+                &quot;id&quot;: 2,
+                &quot;step_number&quot;: 2,
+                &quot;title&quot;: &quot;Email preferences&quot;,
+                &quot;description&quot;: null,
+                &quot;is_visible&quot;: true,
+                &quot;meta&quot;: null,
+                &quot;branching&quot;: [
+                    {
+                        &quot;depends_on_field_code&quot;: &quot;email&quot;,
+                        &quot;operator&quot;: &quot;empty&quot;,
+                        &quot;value&quot;: null,
+                        &quot;action&quot;: &quot;skip&quot;,
+                        &quot;target_step_number&quot;: null,
+                        &quot;order&quot;: 1
+                    }
+                ],
+                &quot;fields&quot;: []
+            },
+            {
+                &quot;id&quot;: 3,
+                &quot;step_number&quot;: 3,
+                &quot;title&quot;: &quot;Review&quot;,
+                &quot;description&quot;: null,
+                &quot;is_visible&quot;: true,
+                &quot;meta&quot;: null,
+                &quot;branching&quot;: [],
+                &quot;fields&quot;: []
             }
         ],
         &quot;entities&quot;: []
@@ -2025,7 +2068,8 @@ guest routes need none and only reach unowned drafts.</p>
 <p>
 </p>
 
-<p>Creates a new draft submission for the given form. The submission starts at step 1.</p>
+<p>Creates a new draft submission for the given form. The submission starts on the first step of its branch path,
+which is step 1 unless a <code>skip</code> rule passes over it.</p>
 
 <span id="example-requests-POSTapi-v1-public-submissions">
 <blockquote>Example request:</blockquote>
@@ -2306,7 +2350,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>
 </p>
 
-<p>Updates the submission status and/or meta data.</p>
+<p>Updates the submission status and/or meta data. Completing a multi-step submission first checks that every required,
+visible field on its branch path has an answer.</p>
 
 <span id="example-requests-PATCHapi-v1-public-submissions--uuid-">
 <blockquote>Example request:</blockquote>
@@ -2361,6 +2406,20 @@ fetch(url, {
         &quot;progress_percentage&quot;: 100,
         &quot;meta&quot;: null,
         &quot;created_at&quot;: &quot;2026-04-08T00:00:00.000000Z&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, required answer missing on the branch path):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The Email field is required.&quot;,
+    &quot;errors&quot;: {
+        &quot;email&quot;: [
+            &quot;The Email field is required.&quot;
+        ]
     }
 }</code>
  </pre>
@@ -2465,7 +2524,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </p>
 
 <p>Upserts field values for a submission. If a value for a field already exists, it is updated.
-Fields are identified by their <code>code</code> (not ID).</p>
+Fields are identified by their <code>code</code> (not ID). For multi-step forms, answers to hidden fields or to fields on steps
+off the branch path are discarded. If a changed answer alters the path, <code>current_step</code> rewinds to the last visited
+step that is still on it.</p>
 
 <span id="example-requests-POSTapi-v1-public-submissions--uuid--values">
 <blockquote>Example request:</blockquote>
@@ -2640,7 +2701,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>
 </p>
 
-<p>Moves the submission to the next step. Returns 422 if already on the last step.</p>
+<p>Moves the submission to the next step on its branch path: the first matching <code>jump_to</code> rule on the current step,
+otherwise the next step number, passing over steps whose <code>skip</code> rule matches. Required, visible fields on the
+visited steps must be answered first. Returns 422 if already on the last step.</p>
 
 <span id="example-requests-POSTapi-v1-public-submissions--uuid--advance">
 <blockquote>Example request:</blockquote>
@@ -2688,6 +2751,20 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;message&quot;: &quot;Already on the last step.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, required answer missing):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The Email field is required.&quot;,
+    &quot;errors&quot;: {
+        &quot;email&quot;: [
+            &quot;The Email field is required.&quot;
+        ]
+    }
 }</code>
  </pre>
     </span>
@@ -2765,7 +2842,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>
 </p>
 
-<p>Moves the submission back to the previous step. Returns 422 if already on the first step.</p>
+<p>Moves the submission back to the previous step it actually visited. Returns 422 if already on the first step.</p>
 
 <span id="example-requests-POSTapi-v1-public-submissions--uuid--retreat">
 <blockquote>Example request:</blockquote>
@@ -3572,7 +3649,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Creates a new draft submission for the given form. The submission starts at step 1.</p>
+<p>Creates a new draft submission for the given form. The submission starts on the first step of its branch path,
+which is step 1 unless a <code>skip</code> rule passes over it.</p>
 
 <span id="example-requests-POSTapi-v1-submissions">
 <blockquote>Example request:</blockquote>
@@ -3732,7 +3810,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Updates the submission status and/or meta data.</p>
+<p>Updates the submission status and/or meta data. Completing a multi-step submission first checks that every required,
+visible field on its branch path has an answer.</p>
 
 <span id="example-requests-PATCHapi-v1-submissions--uuid-">
 <blockquote>Example request:</blockquote>
@@ -3789,6 +3868,20 @@ fetch(url, {
         &quot;progress_percentage&quot;: 100,
         &quot;meta&quot;: null,
         &quot;created_at&quot;: &quot;2026-04-08T00:00:00.000000Z&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, required answer missing on the branch path):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The Email field is required.&quot;,
+    &quot;errors&quot;: {
+        &quot;email&quot;: [
+            &quot;The Email field is required.&quot;
+        ]
     }
 }</code>
  </pre>
@@ -3906,7 +3999,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </p>
 
 <p>Upserts field values for a submission. If a value for a field already exists, it is updated.
-Fields are identified by their <code>code</code> (not ID).</p>
+Fields are identified by their <code>code</code> (not ID). For multi-step forms, answers to hidden fields or to fields on steps
+off the branch path are discarded. If a changed answer alters the path, <code>current_step</code> rewinds to the last visited
+step that is still on it.</p>
 
 <span id="example-requests-POSTapi-v1-submissions--uuid--values">
 <blockquote>Example request:</blockquote>
@@ -4096,7 +4191,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Moves the submission to the next step. Returns 422 if already on the last step.</p>
+<p>Moves the submission to the next step on its branch path: the first matching <code>jump_to</code> rule on the current step,
+otherwise the next step number, passing over steps whose <code>skip</code> rule matches. Required, visible fields on the
+visited steps must be answered first. Returns 422 if already on the last step.</p>
 
 <span id="example-requests-POSTapi-v1-submissions--uuid--advance">
 <blockquote>Example request:</blockquote>
@@ -4146,6 +4243,20 @@ fetch(url, {
 
 <code class="language-json" style="max-height: 300px;">{
     &quot;message&quot;: &quot;Already on the last step.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, required answer missing):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The Email field is required.&quot;,
+    &quot;errors&quot;: {
+        &quot;email&quot;: [
+            &quot;The Email field is required.&quot;
+        ]
+    }
 }</code>
  </pre>
     </span>
@@ -4236,7 +4347,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Moves the submission back to the previous step. Returns 422 if already on the first step.</p>
+<p>Moves the submission back to the previous step it actually visited. Returns 422 if already on the first step.</p>
 
 <span id="example-requests-POSTapi-v1-submissions--uuid--retreat">
 <blockquote>Example request:</blockquote>

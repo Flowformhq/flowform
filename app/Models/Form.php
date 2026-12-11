@@ -143,6 +143,7 @@ class Form extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<Step, $this> */
     public function steps(): HasMany
     {
         return $this->hasMany(Step::class)->orderBy('step_number');
@@ -371,8 +372,16 @@ class Form extends Model
             : $this->steps()->count();
     }
 
+    /** @param list<int|string> $stepIds */
     public function reorderSteps(array $stepIds): void
     {
+        $stepIds = array_map(intval(...), $stepIds);
+        if ($stepIds === []) {
+            return;
+        }
+
+        StepRule::ensureForwardJumps(array_combine($stepIds, range(1, count($stepIds))));
+
         DB::transaction(function () use ($stepIds) {
             foreach ($stepIds as $index => $stepId) {
                 Step::where('id', $stepId)

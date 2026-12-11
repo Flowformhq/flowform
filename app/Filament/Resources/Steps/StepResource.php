@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Steps;
 use App\Filament\Resources\Steps\Pages\CreateStep;
 use App\Filament\Resources\Steps\Pages\EditStep;
 use App\Filament\Resources\Steps\Pages\ListSteps;
+use App\Filament\Resources\Steps\RelationManagers\BranchingRulesRelationManager;
 use App\Filament\Resources\Steps\RelationManagers\FieldsRelationManager;
 use App\Filament\Resources\Steps\Schemas\StepForm;
 use App\Filament\Resources\Steps\Tables\StepsTable;
@@ -42,6 +43,7 @@ class StepResource extends Resource
     {
         return [
             FieldsRelationManager::class,
+            BranchingRulesRelationManager::class,
         ];
     }
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\FieldType;
 use App\Models\Form;
 use App\Models\Submission;
 use App\Models\User;
@@ -113,6 +114,7 @@ test('MCP server submit_form tool executes runtime submission', function () {
                 'data' => [
                     'agent_name' => 'Claude Agent',
                     'task' => 'Book appointment',
+                    'options' => ['guests' => 2],
                 ],
             ],
         ],
@@ -129,6 +131,11 @@ test('MCP server submit_form tool executes runtime submission', function () {
     $this->assertDatabaseHas('submissions', [
         'form_id' => $form->id,
         'is_encrypted' => true,
+    ]);
+    expect(Submission::sole()->data)->toBe([
+        'agent_name' => 'Claude Agent',
+        'task' => 'Book appointment',
+        'options' => ['guests' => 2],
     ]);
 });
 
@@ -164,6 +171,36 @@ function mcpToolResult(TestResponse $response): array
 {
     return json_decode($response->json('result.content.0.text'), true) ?? [];
 }
+
+test('REST and MCP form schemas expose ordered branch rules by field code and step number', function () {
+    $owner = User::factory()->create();
+    $form = Form::create(['user_id' => $owner->id, 'name' => 'Application', 'type' => 'wizard', 'is_active' => true]);
+    $start = $form->steps()->create(['title' => 'Start', 'step_number' => 1]);
+    $finish = $form->steps()->create(['title' => 'Finish', 'step_number' => 8]);
+    $type = FieldType::create(['name' => 'text', 'component' => 'text-input']);
+    $field = $form->fields()->create(['step_id' => $start->id, 'field_type_id' => $type->id, 'code' => 'route', 'label' => 'Route']);
+    $start->branchingRules()->create(['depends_on_field_id' => $field->id, 'operator' => 'not_empty', 'action' => 'skip', 'order' => 2]);
+    $start->branchingRules()->create(['depends_on_field_id' => $field->id, 'operator' => 'equals', 'value' => 'express', 'action' => 'jump_to', 'target_step_id' => $finish->id, 'order' => 1]);
+    $start->branchingRules()->create(['depends_on_field_id' => $field->id, 'operator' => 'equals', 'value' => 'fast', 'action' => 'jump_to', 'target_step_id' => $finish->id, 'order' => 1]);
+
+    $rules = [
+        ['depends_on_field_code' => 'route', 'operator' => 'equals', 'value' => 'express', 'action' => 'jump_to', 'target_step_number' => 8, 'order' => 1],
+        ['depends_on_field_code' => 'route', 'operator' => 'equals', 'value' => 'fast', 'action' => 'jump_to', 'target_step_number' => 8, 'order' => 1],
+        ['depends_on_field_code' => 'route', 'operator' => 'not_empty', 'value' => null, 'action' => 'skip', 'target_step_number' => null, 'order' => 2],
+    ];
+
+    $this->getJson("/api/v1/forms/{$form->uuid}/schema")
+        ->assertOk()
+        ->assertJsonPath('data.steps.0.branching', $rules)
+        ->assertJsonPath('data.steps.1.branching', []);
+
+    Sanctum::actingAs($owner, ['forms:read']);
+    $response = $this->postJson('/api/v1/mcp', mcpToolCall('get_form_schema', ['identifier' => $form->slug]))->assertOk();
+    $steps = mcpToolResult($response)['steps'];
+
+    expect($steps[0]['branching'])->toBe($rules)
+        ->and($steps[1]['branching'])->toBe([]);
+});
 
 test('POST /api/v1/mcp rejects unauthenticated requests', function (string $method) {
     $form = Form::create(['name' => 'Private', 'slug' => 'private', 'type' => 'endpoint', 'is_active' => true]);

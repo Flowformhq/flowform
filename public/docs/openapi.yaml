@@ -815,7 +815,7 @@ paths:
     get:
       summary: 'Get form schema'
       operationId: getFormSchema
-      description: "Returns the complete form schema including steps, fields, field types, options, conditions, and entities.\nThis is the primary endpoint for rendering a form on the frontend.\nOnly active forms are served; inactive forms return 404."
+      description: "Returns an active form's steps, fields, field types, options, conditions, and entities.\nEach step's `branching` array lists its rules in evaluation order (`order`, then creation); an empty array means\nsequential navigation.\nOn advance, the first matching `jump_to` on the current step selects a destination.\nOtherwise, navigation continues to the next higher step number. Before entering any step,\nincluding the first step or a jump destination, a matching `skip` moves past it to the next\nhigher step number. Retreat returns to the previous step the respondent actually visited."
       parameters: []
       responses:
         200:
@@ -837,10 +837,18 @@ paths:
                       -
                         id: 1
                         step_number: 1
-                        title: 'Step 1'
+                        title: Contact
                         description: null
                         is_visible: true
                         meta: null
+                        branching:
+                          -
+                            depends_on_field_code: email
+                            operator: contains
+                            value: '@example.org'
+                            action: jump_to
+                            target_step_number: 3
+                            order: 1
                         fields:
                           -
                             id: 1
@@ -848,7 +856,7 @@ paths:
                             label: Email
                             placeholder: null
                             description: null
-                            is_required: true
+                            is_required: false
                             is_repeatable: false
                             order: 1
                             field_type:
@@ -856,6 +864,31 @@ paths:
                               component: text-input
                             options: []
                             conditions: []
+                      -
+                        id: 2
+                        step_number: 2
+                        title: 'Email preferences'
+                        description: null
+                        is_visible: true
+                        meta: null
+                        branching:
+                          -
+                            depends_on_field_code: email
+                            operator: empty
+                            value: null
+                            action: skip
+                            target_step_number: null
+                            order: 1
+                        fields: []
+                      -
+                        id: 3
+                        step_number: 3
+                        title: Review
+                        description: null
+                        is_visible: true
+                        meta: null
+                        branching: []
+                        fields: []
                     entities: []
                 properties:
                   data:
@@ -888,10 +921,18 @@ paths:
                           -
                             id: 1
                             step_number: 1
-                            title: 'Step 1'
+                            title: Contact
                             description: null
                             is_visible: true
                             meta: null
+                            branching:
+                              -
+                                depends_on_field_code: email
+                                operator: contains
+                                value: '@example.org'
+                                action: jump_to
+                                target_step_number: 3
+                                order: 1
                             fields:
                               -
                                 id: 1
@@ -899,7 +940,7 @@ paths:
                                 label: Email
                                 placeholder: null
                                 description: null
-                                is_required: true
+                                is_required: false
                                 is_repeatable: false
                                 order: 1
                                 field_type:
@@ -907,6 +948,31 @@ paths:
                                   component: text-input
                                 options: []
                                 conditions: []
+                          -
+                            id: 2
+                            step_number: 2
+                            title: 'Email preferences'
+                            description: null
+                            is_visible: true
+                            meta: null
+                            branching:
+                              -
+                                depends_on_field_code: email
+                                operator: empty
+                                value: null
+                                action: skip
+                                target_step_number: null
+                                order: 1
+                            fields: []
+                          -
+                            id: 3
+                            step_number: 3
+                            title: Review
+                            description: null
+                            is_visible: true
+                            meta: null
+                            branching: []
+                            fields: []
                         items:
                           type: object
                           properties:
@@ -918,7 +984,7 @@ paths:
                               example: 1
                             title:
                               type: string
-                              example: 'Step 1'
+                              example: Contact
                             description:
                               type: string
                               example: null
@@ -930,6 +996,37 @@ paths:
                               type: string
                               example: null
                               nullable: true
+                            branching:
+                              type: array
+                              example:
+                                -
+                                  depends_on_field_code: email
+                                  operator: contains
+                                  value: '@example.org'
+                                  action: jump_to
+                                  target_step_number: 3
+                                  order: 1
+                              items:
+                                type: object
+                                properties:
+                                  depends_on_field_code:
+                                    type: string
+                                    example: email
+                                  operator:
+                                    type: string
+                                    example: contains
+                                  value:
+                                    type: string
+                                    example: '@example.org'
+                                  action:
+                                    type: string
+                                    example: jump_to
+                                  target_step_number:
+                                    type: integer
+                                    example: 3
+                                  order:
+                                    type: integer
+                                    example: 1
                             fields:
                               type: array
                               example:
@@ -939,7 +1036,7 @@ paths:
                                   label: Email
                                   placeholder: null
                                   description: null
-                                  is_required: true
+                                  is_required: false
                                   is_repeatable: false
                                   order: 1
                                   field_type:
@@ -969,7 +1066,7 @@ paths:
                                     nullable: true
                                   is_required:
                                     type: boolean
-                                    example: true
+                                    example: false
                                   is_repeatable:
                                     type: boolean
                                     example: false
@@ -1329,7 +1426,7 @@ paths:
     post:
       summary: 'Create a submission'
       operationId: guestCreateASubmission
-      description: 'Creates a new draft submission for the given form. The submission starts at step 1.'
+      description: "Creates a new draft submission for the given form. The submission starts on the first step of its branch path,\nwhich is step 1 unless a `skip` rule passes over it."
       parameters: []
       responses:
         201:
@@ -1483,7 +1580,7 @@ paths:
     patch:
       summary: 'Update submission'
       operationId: guestUpdateSubmission
-      description: 'Updates the submission status and/or meta data.'
+      description: "Updates the submission status and/or meta data. Completing a multi-step submission first checks that every required,\nvisible field on its branch path has an answer."
       parameters: []
       responses:
         200:
@@ -1523,6 +1620,30 @@ paths:
                       created_at:
                         type: string
                         example: '2026-04-08T00:00:00.000000Z'
+        422:
+          description: 'required answer missing on the branch path'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The Email field is required.'
+                  errors:
+                    email:
+                      - 'The Email field is required.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The Email field is required.'
+                  errors:
+                    type: object
+                    properties:
+                      email:
+                        type: array
+                        example:
+                          - 'The Email field is required.'
+                        items:
+                          type: string
       tags:
         - Submissions
       requestBody:
@@ -1556,7 +1677,7 @@ paths:
     post:
       summary: 'Store field values'
       operationId: guestStoreFieldValues
-      description: "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID)."
+      description: "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID). For multi-step forms, answers to hidden fields or to fields on steps\noff the branch path are discarded. If a changed answer alters the path, `current_step` rewinds to the last visited\nstep that is still on it."
       parameters: []
       responses:
         200:
@@ -1636,7 +1757,7 @@ paths:
     post:
       summary: 'Advance step'
       operationId: guestAdvanceStep
-      description: 'Moves the submission to the next step. Returns 422 if already on the last step.'
+      description: "Moves the submission to the next step on its branch path: the first matching `jump_to` rule on the current step,\notherwise the next step number, passing over steps whose `skip` rule matches. Required, visible fields on the\nvisited steps must be answered first. Returns 422 if already on the last step."
       parameters: []
       responses:
         200:
@@ -1652,17 +1773,41 @@ paths:
                     type: integer
                     example: 2
         422:
-          description: 'last step'
+          description: ''
           content:
             application/json:
               schema:
-                type: object
-                example:
-                  message: 'Already on the last step.'
-                properties:
-                  message:
-                    type: string
-                    example: 'Already on the last step.'
+                oneOf:
+                  -
+                    description: 'last step'
+                    type: object
+                    example:
+                      message: 'Already on the last step.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'Already on the last step.'
+                  -
+                    description: 'required answer missing'
+                    type: object
+                    example:
+                      message: 'The Email field is required.'
+                      errors:
+                        email:
+                          - 'The Email field is required.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'The Email field is required.'
+                      errors:
+                        type: object
+                        properties:
+                          email:
+                            type: array
+                            example:
+                              - 'The Email field is required.'
+                            items:
+                              type: string
       tags:
         - Submissions
       security: []
@@ -1679,7 +1824,7 @@ paths:
     post:
       summary: 'Retreat step'
       operationId: guestRetreatStep
-      description: 'Moves the submission back to the previous step. Returns 422 if already on the first step.'
+      description: 'Moves the submission back to the previous step it actually visited. Returns 422 if already on the first step.'
       parameters: []
       responses:
         200:
@@ -2071,7 +2216,7 @@ paths:
     patch:
       summary: 'Update submission'
       operationId: updateSubmission
-      description: 'Updates the submission status and/or meta data.'
+      description: "Updates the submission status and/or meta data. Completing a multi-step submission first checks that every required,\nvisible field on its branch path has an answer."
       parameters: []
       responses:
         200:
@@ -2111,6 +2256,30 @@ paths:
                       created_at:
                         type: string
                         example: '2026-04-08T00:00:00.000000Z'
+        422:
+          description: 'required answer missing on the branch path'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'The Email field is required.'
+                  errors:
+                    email:
+                      - 'The Email field is required.'
+                properties:
+                  message:
+                    type: string
+                    example: 'The Email field is required.'
+                  errors:
+                    type: object
+                    properties:
+                      email:
+                        type: array
+                        example:
+                          - 'The Email field is required.'
+                        items:
+                          type: string
       tags:
         - Submissions
       requestBody:
@@ -2208,7 +2377,7 @@ paths:
     post:
       summary: 'Create a submission'
       operationId: createASubmission
-      description: 'Creates a new draft submission for the given form. The submission starts at step 1.'
+      description: "Creates a new draft submission for the given form. The submission starts on the first step of its branch path,\nwhich is step 1 unless a `skip` rule passes over it."
       parameters: []
       responses:
         201:
@@ -2291,7 +2460,7 @@ paths:
     post:
       summary: 'Store field values'
       operationId: storeFieldValues
-      description: "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID)."
+      description: "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID). For multi-step forms, answers to hidden fields or to fields on steps\noff the branch path are discarded. If a changed answer alters the path, `current_step` rewinds to the last visited\nstep that is still on it."
       parameters: []
       responses:
         200:
@@ -2370,7 +2539,7 @@ paths:
     post:
       summary: 'Advance step'
       operationId: advanceStep
-      description: 'Moves the submission to the next step. Returns 422 if already on the last step.'
+      description: "Moves the submission to the next step on its branch path: the first matching `jump_to` rule on the current step,\notherwise the next step number, passing over steps whose `skip` rule matches. Required, visible fields on the\nvisited steps must be answered first. Returns 422 if already on the last step."
       parameters: []
       responses:
         200:
@@ -2386,17 +2555,41 @@ paths:
                     type: integer
                     example: 2
         422:
-          description: 'last step'
+          description: ''
           content:
             application/json:
               schema:
-                type: object
-                example:
-                  message: 'Already on the last step.'
-                properties:
-                  message:
-                    type: string
-                    example: 'Already on the last step.'
+                oneOf:
+                  -
+                    description: 'last step'
+                    type: object
+                    example:
+                      message: 'Already on the last step.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'Already on the last step.'
+                  -
+                    description: 'required answer missing'
+                    type: object
+                    example:
+                      message: 'The Email field is required.'
+                      errors:
+                        email:
+                          - 'The Email field is required.'
+                    properties:
+                      message:
+                        type: string
+                        example: 'The Email field is required.'
+                      errors:
+                        type: object
+                        properties:
+                          email:
+                            type: array
+                            example:
+                              - 'The Email field is required.'
+                            items:
+                              type: string
       tags:
         - Submissions
     parameters:
@@ -2412,7 +2605,7 @@ paths:
     post:
       summary: 'Retreat step'
       operationId: retreatStep
-      description: 'Moves the submission back to the previous step. Returns 422 if already on the first step.'
+      description: 'Moves the submission back to the previous step it actually visited. Returns 422 if already on the first step.'
       parameters: []
       responses:
         200:

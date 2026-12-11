@@ -65,6 +65,7 @@ class ComplianceTest extends TestCase
             'type' => 'endpoint',
             'is_active' => true,
         ]);
+        $form->steps()->create(['title' => 'Details', 'step_number' => 1]);
 
         // Submission with user_id
         Submission::create([

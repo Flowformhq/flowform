@@ -22,6 +22,7 @@ class Condition extends Model
         return $this->belongsTo(Field::class);
     }
 
+    /** @return BelongsTo<Field, $this> */
     public function dependsOnField(): BelongsTo
     {
         return $this->belongsTo(Field::class, 'depends_on_field_id');

@@ -14,6 +14,7 @@ use App\Models\Form;
 use App\Models\Submission;
 use App\Models\SubmissionValue;
 use App\Services\WebhookDispatcher;
+use App\Services\WizardPath;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -98,7 +99,8 @@ class SubmissionController extends Controller
     /**
      * Create a submission
      *
-     * Creates a new draft submission for the given form. The submission starts at step 1.
+     * Creates a new draft submission for the given form. The submission starts on the first step of its branch path,
+     * which is step 1 unless a `skip` rule passes over it.
      *
      * @authenticated
      *
@@ -118,12 +120,14 @@ class SubmissionController extends Controller
         ]);
 
         $form = Form::where('uuid', $data['form_uuid'])->firstOrFail();
+        $path = new WizardPath($form, [], []);
 
         $submission = Submission::create([
             'form_id' => $form->id,
             'user_id' => $this->isGuestRequest($request) ? null : $request->user()?->id,
             'status' => 'draft',
-            'current_step' => 1,
+            'current_step' => $path->currentStepNumber(),
+            'step_history' => $path->stepIds ?: null,
         ]);
 
         $submission->load('form');
@@ -166,7 +170,8 @@ class SubmissionController extends Controller
     /**
      * Update submission
      *
-     * Updates the submission status and/or meta data.
+     * Updates the submission status and/or meta data. Completing a multi-step submission first checks that every required,
+     * visible field on its branch path has an answer.
      *
      * @authenticated
      *
@@ -176,6 +181,7 @@ class SubmissionController extends Controller
      * @bodyParam meta object Optional metadata to attach to the submission.
      *
      * @response 200 scenario="success" {"data":{"uuid":"a1b2c3d4-e5f6-7890-abcd-ef1234567890","status":"completed","current_step":1,"progress_percentage":100,"meta":null,"created_at":"2026-04-08T00:00:00.000000Z"}}
+     * @response 422 scenario="required answer missing on the branch path" {"message":"The Email field is required.","errors":{"email":["The Email field is required."]}}
      */
     public function update(string $uuid, Request $request): JsonResponse
     {
@@ -189,6 +195,10 @@ class SubmissionController extends Controller
             'status' => ['sometimes', 'string', Rule::in($isGuest ? ['completed', 'abandoned'] : ['draft', 'completed', 'abandoned'])],
             'meta' => ['sometimes', 'nullable', 'array'],
         ]);
+
+        if (! $wasCompleted && ($data['status'] ?? null) === 'completed' && $submission->form->steps()->exists()) {
+            $submission->branchPath()->validateRequired();
+        }
 
         if ($isGuest && array_key_exists('meta', $data)) {
             $data['meta'] = array_merge($submission->meta ?? [], $data['meta'] ?? []);
@@ -214,7 +224,9 @@ class SubmissionController extends Controller
      * Store field values
      *
      * Upserts field values for a submission. If a value for a field already exists, it is updated.
-     * Fields are identified by their `code` (not ID).
+     * Fields are identified by their `code` (not ID). For multi-step forms, answers to hidden fields or to fields on steps
+     * off the branch path are discarded. If a changed answer alters the path, `current_step` rewinds to the last visited
+     * step that is still on it.
      *
      * @authenticated
      *
@@ -253,6 +265,7 @@ class SubmissionController extends Controller
             );
         }
 
+        $submission->syncBranchPath();
         $submission->load(['form', 'values.field']);
 
         return new SubmissionDetailResource($submission);
@@ -261,7 +274,9 @@ class SubmissionController extends Controller
     /**
      * Advance step
      *
-     * Moves the submission to the next step. Returns 422 if already on the last step.
+     * Moves the submission to the next step on its branch path: the first matching `jump_to` rule on the current step,
+     * otherwise the next step number, passing over steps whose `skip` rule matches. Required, visible fields on the
+     * visited steps must be answered first. Returns 422 if already on the last step.
      *
      * @authenticated
      *
@@ -269,6 +284,7 @@ class SubmissionController extends Controller
      *
      * @response 200 scenario="advanced" {"current_step":2}
      * @response 422 scenario="last step" {"message":"Already on the last step."}
+     * @response 422 scenario="required answer missing" {"message":"The Email field is required.","errors":{"email":["The Email field is required."]}}
      */
     public function advance(string $uuid, Request $request): JsonResponse
     {
@@ -285,7 +301,7 @@ class SubmissionController extends Controller
     /**
      * Retreat step
      *
-     * Moves the submission back to the previous step. Returns 422 if already on the first step.
+     * Moves the submission back to the previous step it actually visited. Returns 422 if already on the first step.
      *
      * @authenticated
      *

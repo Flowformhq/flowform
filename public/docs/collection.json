@@ -382,7 +382,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "Returns the complete form schema including steps, fields, field types, options, conditions, and entities.\nThis is the primary endpoint for rendering a form on the frontend.\nOnly active forms are served; inactive forms return 404.",
+                        "description": "Returns an active form's steps, fields, field types, options, conditions, and entities.\nEach step's `branching` array lists its rules in evaluation order (`order`, then creation); an empty array means\nsequential navigation.\nOn advance, the first matching `jump_to` on the current step selects a destination.\nOtherwise, navigation continues to the next higher step number. Before entering any step,\nincluding the first step or a jump destination, a matching `skip` moves past it to the next\nhigher step number. Retreat returns to the previous step the respondent actually visited.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -391,7 +391,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\",\"name\":\"Contact Us\",\"slug\":\"contact-us\",\"description\":\"A simple contact form\",\"is_active\":true,\"version\":1,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"steps\":[{\"id\":1,\"step_number\":1,\"title\":\"Step 1\",\"description\":null,\"is_visible\":true,\"meta\":null,\"fields\":[{\"id\":1,\"code\":\"email\",\"label\":\"Email\",\"placeholder\":null,\"description\":null,\"is_required\":true,\"is_repeatable\":false,\"order\":1,\"field_type\":{\"name\":\"text\",\"component\":\"text-input\"},\"options\":[],\"conditions\":[]}]}],\"entities\":[]}}",
+                            "body": "{\"data\":{\"uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\",\"name\":\"Contact Us\",\"slug\":\"contact-us\",\"description\":\"A simple contact form\",\"is_active\":true,\"version\":1,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"steps\":[\n{\"id\":1,\"step_number\":1,\"title\":\"Contact\",\"description\":null,\"is_visible\":true,\"meta\":null,\"branching\":[{\"depends_on_field_code\":\"email\",\"operator\":\"contains\",\"value\":\"@example.org\",\"action\":\"jump_to\",\"target_step_number\":3,\"order\":1}],\"fields\":[{\"id\":1,\"code\":\"email\",\"label\":\"Email\",\"placeholder\":null,\"description\":null,\"is_required\":false,\"is_repeatable\":false,\"order\":1,\"field_type\":{\"name\":\"text\",\"component\":\"text-input\"},\"options\":[],\"conditions\":[]}]},\n{\"id\":2,\"step_number\":2,\"title\":\"Email preferences\",\"description\":null,\"is_visible\":true,\"meta\":null,\"branching\":[{\"depends_on_field_code\":\"email\",\"operator\":\"empty\",\"value\":null,\"action\":\"skip\",\"target_step_number\":null,\"order\":1}],\"fields\":[]},\n{\"id\":3,\"step_number\":3,\"title\":\"Review\",\"description\":null,\"is_visible\":true,\"meta\":null,\"branching\":[],\"fields\":[]}],\"entities\":[]}}",
                             "name": "success"
                         },
                         {
@@ -589,7 +589,7 @@
                             "mode": "raw",
                             "raw": "{\"form_uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\"}"
                         },
-                        "description": "Creates a new draft submission for the given form. The submission starts at step 1.",
+                        "description": "Creates a new draft submission for the given form. The submission starts on the first step of its branch path,\nwhich is step 1 unless a `skip` rule passes over it.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -690,7 +690,7 @@
                             "mode": "raw",
                             "raw": "{\"status\":\"completed\",\"meta\":[]}"
                         },
-                        "description": "Updates the submission status and\/or meta data.",
+                        "description": "Updates the submission status and\/or meta data. Completing a multi-step submission first checks that every required,\nvisible field on its branch path has an answer.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -701,6 +701,12 @@
                             "code": 200,
                             "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"completed\",\"current_step\":1,\"progress_percentage\":100,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\"}}",
                             "name": "success"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The Email field is required.\",\"errors\":{\"email\":[\"The Email field is required.\"]}}",
+                            "name": "required answer missing on the branch path"
                         }
                     ]
                 },
@@ -736,7 +742,7 @@
                             "mode": "raw",
                             "raw": "{\"values\":[\"architecto\"]}"
                         },
-                        "description": "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID).",
+                        "description": "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID). For multi-step forms, answers to hidden fields or to fields on steps\noff the branch path are discarded. If a changed answer alters the path, `current_step` rewinds to the last visited\nstep that is still on it.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -779,7 +785,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "Moves the submission to the next step. Returns 422 if already on the last step.",
+                        "description": "Moves the submission to the next step on its branch path: the first matching `jump_to` rule on the current step,\notherwise the next step number, passing over steps whose `skip` rule matches. Required, visible fields on the\nvisited steps must be answered first. Returns 422 if already on the last step.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -796,6 +802,12 @@
                             "code": 422,
                             "body": "{\"message\":\"Already on the last step.\"}",
                             "name": "last step"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The Email field is required.\",\"errors\":{\"email\":[\"The Email field is required.\"]}}",
+                            "name": "required answer missing"
                         }
                     ]
                 },
@@ -828,7 +840,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "Moves the submission back to the previous step. Returns 422 if already on the first step.",
+                        "description": "Moves the submission back to the previous step it actually visited. Returns 422 if already on the first step.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -1090,7 +1102,7 @@
                             "mode": "raw",
                             "raw": "{\"form_uuid\":\"9e1a2b3c-4d5e-6f7a-8b9c-0d1e2f3a4b5c\"}"
                         },
-                        "description": "Creates a new draft submission for the given form. The submission starts at step 1."
+                        "description": "Creates a new draft submission for the given form. The submission starts on the first step of its branch path,\nwhich is step 1 unless a `skip` rule passes over it."
                     },
                     "response": [
                         {
@@ -1139,7 +1151,7 @@
                             "mode": "raw",
                             "raw": "{\"status\":\"completed\",\"meta\":[]}"
                         },
-                        "description": "Updates the submission status and\/or meta data."
+                        "description": "Updates the submission status and\/or meta data. Completing a multi-step submission first checks that every required,\nvisible field on its branch path has an answer."
                     },
                     "response": [
                         {
@@ -1147,6 +1159,12 @@
                             "code": 200,
                             "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"completed\",\"current_step\":1,\"progress_percentage\":100,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\"}}",
                             "name": "success"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The Email field is required.\",\"errors\":{\"email\":[\"The Email field is required.\"]}}",
+                            "name": "required answer missing on the branch path"
                         }
                     ]
                 },
@@ -1182,7 +1200,7 @@
                             "mode": "raw",
                             "raw": "{\"values\":[\"architecto\"]}"
                         },
-                        "description": "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID)."
+                        "description": "Upserts field values for a submission. If a value for a field already exists, it is updated.\nFields are identified by their `code` (not ID). For multi-step forms, answers to hidden fields or to fields on steps\noff the branch path are discarded. If a changed answer alters the path, `current_step` rewinds to the last visited\nstep that is still on it."
                     },
                     "response": [
                         {
@@ -1222,7 +1240,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "Moves the submission to the next step. Returns 422 if already on the last step."
+                        "description": "Moves the submission to the next step on its branch path: the first matching `jump_to` rule on the current step,\notherwise the next step number, passing over steps whose `skip` rule matches. Required, visible fields on the\nvisited steps must be answered first. Returns 422 if already on the last step."
                     },
                     "response": [
                         {
@@ -1236,6 +1254,12 @@
                             "code": 422,
                             "body": "{\"message\":\"Already on the last step.\"}",
                             "name": "last step"
+                        },
+                        {
+                            "header": [],
+                            "code": 422,
+                            "body": "{\"message\":\"The Email field is required.\",\"errors\":{\"email\":[\"The Email field is required.\"]}}",
+                            "name": "required answer missing"
                         }
                     ]
                 },
@@ -1268,7 +1292,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "Moves the submission back to the previous step. Returns 422 if already on the first step."
+                        "description": "Moves the submission back to the previous step it actually visited. Returns 422 if already on the first step."
                     },
                     "response": [
                         {

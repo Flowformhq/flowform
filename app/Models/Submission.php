@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Services\ConditionEvaluator;
 use App\Services\ConditionResolver;
+use App\Services\WizardPath;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,6 +25,7 @@ class Submission extends Model
         'status',
         'is_encrypted',
         'current_step',
+        'step_history',
         'data',
         'meta',
     ];
@@ -31,6 +33,7 @@ class Submission extends Model
     protected $casts = [
         'is_encrypted' => 'boolean',
         'meta' => 'array',
+        'step_history' => 'array',
     ];
 
     /**
@@ -159,6 +162,7 @@ class Submission extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<SubmissionValue, $this> */
     public function values(): HasMany
     {
         return $this->hasMany(SubmissionValue::class);
@@ -186,30 +190,62 @@ class Submission extends Model
             ->first();
     }
 
+    public function branchPath(): WizardPath
+    {
+        $this->loadMissing(['form.steps', 'values.field']);
+        $answers = $this->values->filter(fn (SubmissionValue $value): bool => $value->field !== null)
+            ->mapWithKeys(fn (SubmissionValue $value): array => [$value->field->code => $value->value])
+            ->all();
+        $history = $this->step_history ?? $this->form->steps
+            ->where('step_number', '<=', $this->current_step)->pluck('id')->values()->all();
+
+        return new WizardPath($this->form, $answers, $history);
+    }
+
     public function advanceStep(): bool
     {
-        $current = $this->currentStep();
-        if (! $current || $current->isLastStep()) {
+        $path = $this->branchPath();
+        $path->validateVisited();
+        if (! $path->next) {
             return false;
         }
 
-        $next = $current->nextStep();
-        $this->update(['current_step' => $next->step_number]);
+        $this->update([
+            'step_history' => [...$path->stepIds, $path->next->id],
+            'current_step' => $path->next->step_number,
+        ]);
 
         return true;
     }
 
     public function retreatStep(): bool
     {
-        $current = $this->currentStep();
-        if (! $current || $current->isFirstStep()) {
+        $history = $this->branchPath()->stepIds;
+        if (count($history) < 2) {
             return false;
         }
 
-        $previous = $current->previousStep();
-        $this->update(['current_step' => $previous->step_number]);
+        array_pop($history);
+        $this->update([
+            'step_history' => $history,
+            'current_step' => $this->form->steps->firstWhere('id', end($history))->step_number,
+        ]);
 
         return true;
+    }
+
+    /** Rewinds the visited path to the steps that still match the answers and drops answers that are off the path. */
+    public function syncBranchPath(): void
+    {
+        $this->load('values.field');
+        if ($this->form->steps->isEmpty()) {
+            return;
+        }
+
+        $path = $this->branchPath();
+        $this->values()->whereNotIn('field_id', $path->answerFieldIds)->delete();
+        $this->update(['step_history' => $path->stepIds, 'current_step' => $path->currentStepNumber()]);
+        $this->unsetRelation('values');
     }
 
     public function isOnLastStep(): bool

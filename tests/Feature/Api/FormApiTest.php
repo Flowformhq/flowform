@@ -66,6 +66,7 @@ test('GET /api/v1/forms/{uuid}/schema returns nested steps and fields', function
         ->assertJsonPath('data.uuid', $form->uuid)
         ->assertJsonCount(1, 'data.steps')
         ->assertJsonPath('data.steps.0.title', 'Step One')
+        ->assertJsonPath('data.steps.0.branching', [])
         ->assertJsonPath('data.steps.0.fields.0.code', 'email')
         ->assertJsonCount(1, 'data.steps.0.fields.0.options');
 });

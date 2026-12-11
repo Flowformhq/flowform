@@ -21,6 +21,7 @@ class SubmissionValue extends Model
         return $this->belongsTo(Submission::class);
     }
 
+    /** @return BelongsTo<Field, $this> */
     public function field(): BelongsTo
     {
         return $this->belongsTo(Field::class);

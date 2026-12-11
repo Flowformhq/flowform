@@ -21,6 +21,7 @@ class StepResource extends JsonResource
             'description' => $this->description,
             'is_visible' => $this->is_visible,
             'meta' => $this->meta,
+            'branching' => StepRuleResource::collection($this->whenLoaded('branchingRules')),
             'fields' => FieldResource::collection($this->whenLoaded('fields')),
         ];
     }
