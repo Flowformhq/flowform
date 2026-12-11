@@ -34,7 +34,7 @@ function useAppKeys(string $current, array $previous = []): void
 function seedEncryptedRecords(): array
 {
     $user = User::factory()->create();
-    $form = Form::create(['user_id' => $user->id, 'name' => 'Secure', 'slug' => 'secure', 'type' => 'endpoint', 'is_active' => true, 'is_encrypted' => true, 'captcha_secret' => 'captcha-secret']);
+    $form = Form::create(['user_id' => $user->id, 'name' => 'Secure', 'slug' => 'secure', 'type' => 'endpoint', 'is_active' => true, 'is_encrypted' => true, 'captcha_secret' => 'captcha-secret', 'webhook_secret' => 'form-webhook-secret']);
 
     return [
         'form' => $form,
@@ -52,16 +52,17 @@ test('re-encrypts every encrypted column under the new key', function () {
     $records = seedEncryptedRecords();
 
     useAppKeys($new, [$old]);
-    $this->artisan('flowform:re-encrypt')->expectsOutputToContain('Re-encrypted 6 values')->assertSuccessful();
+    $this->artisan('flowform:re-encrypt')->expectsOutputToContain('Re-encrypted 7 values')->assertSuccessful();
 
     useAppKeys($new);
     expect($records['form']->fresh()->captcha_secret)->toBe('captcha-secret')
+        ->and($records['form']->fresh()->webhook_secret)->toBe('form-webhook-secret')
         ->and($records['submission']->fresh()->data)->toBe(['email' => 'pii@example.com'])
         ->and($records['mail']->fresh()->password)->toBe('mail-password')
         ->and($records['mail']->fresh()->api_key)->toBe('mail-api-key')
         ->and($records['channel']->fresh()->config)->toBe(['webhook_url' => 'https://hooks.slack.com/services/T/B/X'])
         ->and($records['webhook']->fresh()->secret)->toBe('webhook-secret')
-        ->and(AuditLog::where('action', 'encryption.re_encrypted')->sole()->details)->toBe(['re_encrypted' => 6, 'undecryptable' => 0]);
+        ->and(AuditLog::where('action', 'encryption.re_encrypted')->sole()->details)->toBe(['re_encrypted' => 7, 'undecryptable' => 0]);
 });
 
 test('is idempotent: values already on the current key are left alone', function () {
@@ -85,7 +86,7 @@ test('dry run reports without writing', function () {
     $before = DB::table('submissions')->value('data');
 
     useAppKeys(newAppKey(), [$old]);
-    $this->artisan('flowform:re-encrypt --dry-run')->expectsOutputToContain('6 values would be re-encrypted')->assertSuccessful();
+    $this->artisan('flowform:re-encrypt --dry-run')->expectsOutputToContain('7 values would be re-encrypted')->assertSuccessful();
 
     expect(DB::table('submissions')->value('data'))->toBe($before)
         ->and(AuditLog::where('action', 'encryption.re_encrypted')->exists())->toBeFalse();

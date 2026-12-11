@@ -115,6 +115,7 @@ class FormForm
                     ->rule(new ValidWebhookUrl),
                 TextInput::make('webhook_secret')
                     ->label('Webhook HMAC Secret')
+                    ->formatStateUsing(fn (?Form $record): ?string => $record?->webhook_secret)
                     ->placeholder('e.g. whsec_...')
                     ->password()
                     ->revealable()
