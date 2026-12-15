@@ -88,8 +88,12 @@ test('role and plan changes are recorded with before and after values', function
     $plan = AuditLog::where('action', 'user.plan_changed')->sole();
 
     expect($role->auditable_id)->toBe($user->id)
-        ->and($role->details)->toEqual(['is_admin' => ['from' => false, 'to' => true]])
-        ->and($plan->details)->toEqual(['plan' => ['from' => 'free', 'to' => 'pro']]);
+        ->and(array_keys($role->details))->toBe(['is_admin'])
+        ->and($role->details['is_admin']['from'])->toBeFalse()
+        ->and($role->details['is_admin']['to'])->toBeTrue()
+        ->and(array_keys($plan->details))->toBe(['plan'])
+        ->and($plan->details['plan']['from'])->toBe('free')
+        ->and($plan->details['plan']['to'])->toBe('pro');
 });
 
 test('routine user updates are not audited', function () {

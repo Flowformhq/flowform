@@ -43,9 +43,19 @@ test('submission routes return 404 for a malformed UUID', function (string $meth
 
     $this->json($method, '/api/v1/'.$path)->assertNotFound();
 })->with([
-    'owned submission' => ['GET', 'submissions/not-a-uuid'],
-    'guest submission' => ['PATCH', 'public/submissions/not-a-uuid'],
     'form submissions' => ['GET', 'forms/not-a-uuid/submissions'],
+    'show' => ['GET', 'submissions/not-a-uuid'],
+    'conditions' => ['GET', 'submissions/not-a-uuid/conditions'],
+    'update' => ['PATCH', 'submissions/not-a-uuid'],
+    'values' => ['POST', 'submissions/not-a-uuid/values'],
+    'advance' => ['POST', 'submissions/not-a-uuid/advance'],
+    'retreat' => ['POST', 'submissions/not-a-uuid/retreat'],
+    'guest show' => ['GET', 'public/submissions/not-a-uuid'],
+    'guest update' => ['PATCH', 'public/submissions/not-a-uuid'],
+    'guest values' => ['POST', 'public/submissions/not-a-uuid/values'],
+    'guest advance' => ['POST', 'public/submissions/not-a-uuid/advance'],
+    'guest retreat' => ['POST', 'public/submissions/not-a-uuid/retreat'],
+    'guest conditions' => ['GET', 'public/submissions/not-a-uuid/conditions'],
 ]);
 
 test('GET /api/v1/submissions/{uuid} returns submission with values map', function () {
@@ -460,7 +470,9 @@ test('guest PATCH merges meta instead of replacing it and cannot reopen a draft'
     $this->patchJson("/api/v1/public/submissions/{$submission->uuid}", ['meta' => ['utm' => 'x']])->assertOk();
     $this->patchJson("/api/v1/public/submissions/{$submission->uuid}", ['meta' => null])->assertOk();
 
-    expect($submission->fresh()->meta)->toEqual(['source' => 'landing', 'utm' => 'x']);
+    $meta = $submission->fresh()->meta;
+    ksort($meta);
+    expect($meta)->toBe(['source' => 'landing', 'utm' => 'x']);
 });
 
 test('guest multi-step happy path still works and the submission closes after completion', function () {
