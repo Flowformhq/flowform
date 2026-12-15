@@ -199,16 +199,19 @@ test('submission details expose the projected step path and whether the current 
 
     $this->getJson($url)->assertOk()
         ->assertJsonPath('data.step_path', [1, 3, 5, 7])
-        ->assertJsonPath('data.is_last_step', false);
+        ->assertJsonPath('data.is_last_step', false)
+        ->assertJsonPath('data.progress_percentage', 25);
 
     $this->postJson("{$url}/values", ['values' => [['field_code' => 'route', 'value' => 'short']]])->assertOk()
         ->assertJsonPath('data.step_path', [1, 5])
-        ->assertJsonPath('data.is_last_step', false);
+        ->assertJsonPath('data.is_last_step', false)
+        ->assertJsonPath('data.progress_percentage', 50);
 
     $this->postJson("{$url}/advance")->assertOk()->assertJsonPath('current_step', 5);
     $this->getJson($url)->assertOk()
         ->assertJsonPath('data.step_path', [1, 5])
-        ->assertJsonPath('data.is_last_step', true);
+        ->assertJsonPath('data.is_last_step', true)
+        ->assertJsonPath('data.progress_percentage', 100);
     $this->postJson("{$url}/advance")->assertUnprocessable();
 });
 
@@ -219,4 +222,27 @@ test('submission details for a form without steps have an empty path on its last
     $this->getJson("{$this->base}/{$uuid}")->assertOk()
         ->assertJsonPath('data.step_path', [])
         ->assertJsonPath('data.is_last_step', true);
+});
+
+test('a draft started before branching reports the path for the current rules', function () {
+    $submission = Submission::create(['form_id' => $this->form->id, 'status' => 'draft', 'current_step' => 5]);
+    $submission->values()->create(['field_id' => $this->route->id, 'value' => 'fast']);
+    branchRule($this->start, $this->route, 'equals', 'fast', $this->review);
+
+    $this->getJson("{$this->base}/{$submission->uuid}")->assertOk()
+        ->assertJsonPath('data.step_path', [1, 5, 7])
+        ->assertJsonPath('data.is_last_step', false)
+        ->assertJsonPath('data.progress_percentage', 67);
+});
+
+test('submissions that are no longer drafts have no step path', function () {
+    $owner = User::factory()->create();
+    $this->form->update(['user_id' => $owner->id]);
+    $submission = Submission::create(['form_id' => $this->form->id, 'status' => 'completed', 'current_step' => 7, 'step_history' => [$this->start->id, $this->finish->id]]);
+    Sanctum::actingAs($owner, ['*']);
+
+    $this->getJson("/api/v1/submissions/{$submission->uuid}")->assertOk()
+        ->assertJsonPath('data.step_path', null)
+        ->assertJsonPath('data.is_last_step', null)
+        ->assertJsonPath('data.progress_percentage', 100);
 });

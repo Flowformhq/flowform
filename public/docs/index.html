@@ -2216,7 +2216,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <p>Returns a submission with its current field values as a key-value map (field_code → value). For multi-step forms,
 <code>step_path</code> lists the step numbers on the submission's branch path for its current answers, and <code>is_last_step</code> says
-whether the current step is the last one on that path, so the next action is completing rather than advancing.</p>
+whether the current step is the last one on that path, so the next action is completing rather than advancing. Both
+are null once the submission is no longer a draft. Forms without steps return an empty path on their last step.</p>
 
 <span id="example-requests-GETapi-v1-public-submissions--uuid-">
 <blockquote>Example request:</blockquote>
@@ -3367,7 +3368,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <p>Returns a submission with its current field values as a key-value map (field_code → value). For multi-step forms,
 <code>step_path</code> lists the step numbers on the submission's branch path for its current answers, and <code>is_last_step</code> says
-whether the current step is the last one on that path, so the next action is completing rather than advancing.</p>
+whether the current step is the last one on that path, so the next action is completing rather than advancing. Both
+are null once the submission is no longer a draft. Forms without steps return an empty path on their last step.</p>
 
 <span id="example-requests-GETapi-v1-submissions--uuid-">
 <blockquote>Example request:</blockquote>

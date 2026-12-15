@@ -638,7 +638,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "Returns a submission with its current field values as a key-value map (field_code \u2192 value). For multi-step forms,\n`step_path` lists the step numbers on the submission's branch path for its current answers, and `is_last_step` says\nwhether the current step is the last one on that path, so the next action is completing rather than advancing.",
+                        "description": "Returns a submission with its current field values as a key-value map (field_code \u2192 value). For multi-step forms,\n`step_path` lists the step numbers on the submission's branch path for its current answers, and `is_last_step` says\nwhether the current step is the last one on that path, so the next action is completing rather than advancing. Both\nare null once the submission is no longer a draft. Forms without steps return an empty path on their last step.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -1021,7 +1021,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "Returns a submission with its current field values as a key-value map (field_code \u2192 value). For multi-step forms,\n`step_path` lists the step numbers on the submission's branch path for its current answers, and `is_last_step` says\nwhether the current step is the last one on that path, so the next action is completing rather than advancing."
+                        "description": "Returns a submission with its current field values as a key-value map (field_code \u2192 value). For multi-step forms,\n`step_path` lists the step numbers on the submission's branch path for its current answers, and `is_last_step` says\nwhether the current step is the last one on that path, so the next action is completing rather than advancing. Both\nare null once the submission is no longer a draft. Forms without steps return an empty path on their last step."
                     },
                     "response": [
                         {

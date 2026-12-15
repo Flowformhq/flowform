@@ -141,7 +141,8 @@ class SubmissionController extends Controller
      *
      * Returns a submission with its current field values as a key-value map (field_code → value). For multi-step forms,
      * `step_path` lists the step numbers on the submission's branch path for its current answers, and `is_last_step` says
-     * whether the current step is the last one on that path, so the next action is completing rather than advancing.
+     * whether the current step is the last one on that path, so the next action is completing rather than advancing. Both
+     * are null once the submission is no longer a draft. Forms without steps return an empty path on their last step.
      *
      * @authenticated
      *
@@ -267,7 +268,7 @@ class SubmissionController extends Controller
         }
 
         $submission->syncBranchPath();
-        $submission->load(['form', 'values.field']);
+        $submission->loadMissing('form')->load('values.field');
 
         return new SubmissionDetailResource($submission);
     }
