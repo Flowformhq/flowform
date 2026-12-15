@@ -63,7 +63,7 @@ class PublicEndpointController extends Controller
         // 1. Resolve form by access_key, slug, or uuid
         $form = Form::where('access_key', $slug)
             ->orWhere('slug', $slug)
-            ->orWhere('uuid', $slug)
+            ->when(Str::isUuid($slug), fn ($query) => $query->orWhere('uuid', $slug))
             ->active()
             ->first();
 

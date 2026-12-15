@@ -113,7 +113,7 @@ class SubmissionController extends Controller
         $data = $request->validate([
             'form_uuid' => [
                 'required',
-                'string',
+                'uuid',
                 Rule::exists('forms', 'uuid')->where('is_active', true),
             ],
         ]);

@@ -13,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -78,6 +79,8 @@ class WebhookController extends Controller
 
         $formId = null;
         if (! empty($validated['form_uuid'])) {
+            abort_unless(Str::isUuid($validated['form_uuid']), 404);
+
             $form = Form::where('uuid', $validated['form_uuid'])
                 ->where('user_id', $request->user()->id)
                 ->firstOrFail();

@@ -18,6 +18,19 @@ beforeEach(function () {
     };
 });
 
+test('webhook form and subscription lookups return 404 for malformed UUIDs', function () {
+    $user = User::factory()->create();
+    $token = $user->createToken('api', [TokenAbility::WebhooksManage->value])->plainTextToken;
+    $headers = ['Authorization' => "Bearer {$token}"];
+
+    $this->postJson('/api/v1/webhooks', [
+        'target_url' => 'https://hooks.example.com/flowform',
+        'form_uuid' => 'not-a-uuid',
+    ], $headers)->assertNotFound();
+
+    $this->json('DELETE', '/api/v1/webhooks/not-a-uuid', [], $headers)->assertNotFound();
+});
+
 test('POST /api/v1/webhooks creates form-scoped subscription returning secret only on creation', function () {
     $owner = User::factory()->create();
     $form = Form::create(['user_id' => $owner->id, 'name' => 'Lead Capture', 'type' => 'endpoint', 'is_active' => true]);
@@ -127,7 +140,7 @@ test('webhook subscription routes require auth and webhooks:manage ability', fun
 
     $this->getJson('/api/v1/webhooks', ['Authorization' => "Bearer {$readOnlyToken}"])->assertForbidden();
     $this->postJson('/api/v1/webhooks', ['target_url' => 'https://hooks.example.com/a'], ['Authorization' => "Bearer {$readOnlyToken}"])->assertForbidden();
-    $this->json('DELETE', '/api/v1/webhooks/non-existent', [], ['Authorization' => "Bearer {$readOnlyToken}"])->assertForbidden();
+    $this->json('DELETE', '/api/v1/webhooks/00000000-0000-0000-0000-000000000000', [], ['Authorization' => "Bearer {$readOnlyToken}"])->assertForbidden();
 });
 
 test('POST /api/v1/webhooks enforces the per-user active subscription limit', function () {

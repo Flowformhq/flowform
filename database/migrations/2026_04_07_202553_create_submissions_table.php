@@ -19,10 +19,18 @@ return new class extends Migration
 
             $table->index('status');
         });
+
+        Schema::table('entity_records', function (Blueprint $table) {
+            $table->foreign('submission_id')->references('id')->on('submissions')->cascadeOnDelete();
+        });
     }
 
     public function down(): void
     {
+        Schema::table('entity_records', function (Blueprint $table) {
+            $table->dropForeign(['submission_id']);
+        });
+
         Schema::dropIfExists('submissions');
     }
 };
