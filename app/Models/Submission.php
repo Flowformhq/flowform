@@ -276,12 +276,12 @@ class Submission extends Model
 
     public function progressPercentage(): int
     {
-        $totalSteps = $this->form->stepCount();
-        if ($totalSteps === 0) {
+        $steps = $this->form->steps;
+        if ($steps->isEmpty()) {
             return 0;
         }
 
-        return (int) round(($this->current_step / $totalSteps) * 100);
+        return (int) round($steps->where('step_number', '<=', $this->current_step)->count() / $steps->count() * 100);
     }
 
     public function evaluateConditions(): array

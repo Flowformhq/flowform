@@ -24,6 +24,9 @@ class WizardPath
 
     public ?Step $next = null;
 
+    /** @var list<int> */
+    public array $stepNumbers = [];
+
     private ?Step $current = null;
 
     /** @var array<string, string> */
@@ -61,6 +64,8 @@ class WizardPath
             if ($step->branchingRules->where('action', 'skip')->contains($matches)) {
                 continue;
             }
+
+            $this->stepNumbers[] = $step->step_number;
 
             if ($following && $this->current && $history !== null && ($history[count($this->stepIds)] ?? null) !== $step->id) {
                 $this->next = $step;
