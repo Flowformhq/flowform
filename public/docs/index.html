@@ -192,7 +192,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: December 11, 2026</li>
+        <li>Last updated: December 15, 2026</li>
     </ul>
 </div>
 
@@ -2214,7 +2214,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>
 </p>
 
-<p>Returns a submission with its current field values as a key-value map (field_code → value).</p>
+<p>Returns a submission with its current field values as a key-value map (field_code → value). For multi-step forms,
+<code>step_path</code> lists the step numbers on the submission's branch path for its current answers, and <code>is_last_step</code> says
+whether the current step is the last one on that path, so the next action is completing rather than advancing.</p>
 
 <span id="example-requests-GETapi-v1-public-submissions--uuid-">
 <blockquote>Example request:</blockquote>
@@ -2257,6 +2259,11 @@ fetch(url, {
         &quot;status&quot;: &quot;draft&quot;,
         &quot;current_step&quot;: 1,
         &quot;progress_percentage&quot;: 0,
+        &quot;step_path&quot;: [
+            1,
+            2
+        ],
+        &quot;is_last_step&quot;: false,
         &quot;meta&quot;: null,
         &quot;created_at&quot;: &quot;2026-04-08T00:00:00.000000Z&quot;,
         &quot;values&quot;: {
@@ -2581,6 +2588,11 @@ fetch(url, {
         &quot;status&quot;: &quot;draft&quot;,
         &quot;current_step&quot;: 1,
         &quot;progress_percentage&quot;: 0,
+        &quot;step_path&quot;: [
+            1,
+            2
+        ],
+        &quot;is_last_step&quot;: false,
         &quot;meta&quot;: null,
         &quot;created_at&quot;: &quot;2026-04-08T00:00:00.000000Z&quot;,
         &quot;values&quot;: {
@@ -3353,7 +3365,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Returns a submission with its current field values as a key-value map (field_code → value).</p>
+<p>Returns a submission with its current field values as a key-value map (field_code → value). For multi-step forms,
+<code>step_path</code> lists the step numbers on the submission's branch path for its current answers, and <code>is_last_step</code> says
+whether the current step is the last one on that path, so the next action is completing rather than advancing.</p>
 
 <span id="example-requests-GETapi-v1-submissions--uuid-">
 <blockquote>Example request:</blockquote>
@@ -3398,6 +3412,11 @@ fetch(url, {
         &quot;status&quot;: &quot;draft&quot;,
         &quot;current_step&quot;: 1,
         &quot;progress_percentage&quot;: 0,
+        &quot;step_path&quot;: [
+            1,
+            2
+        ],
+        &quot;is_last_step&quot;: false,
         &quot;meta&quot;: null,
         &quot;created_at&quot;: &quot;2026-04-08T00:00:00.000000Z&quot;,
         &quot;values&quot;: {
@@ -4057,6 +4076,11 @@ fetch(url, {
         &quot;status&quot;: &quot;draft&quot;,
         &quot;current_step&quot;: 1,
         &quot;progress_percentage&quot;: 0,
+        &quot;step_path&quot;: [
+            1,
+            2
+        ],
+        &quot;is_last_step&quot;: false,
         &quot;meta&quot;: null,
         &quot;created_at&quot;: &quot;2026-04-08T00:00:00.000000Z&quot;,
         &quot;values&quot;: {

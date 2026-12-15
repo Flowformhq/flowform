@@ -1510,7 +1510,7 @@ paths:
     get:
       summary: 'Get submission details'
       operationId: guestGetSubmissionDetails
-      description: 'Returns a submission with its current field values as a key-value map (field_code → value).'
+      description: "Returns a submission with its current field values as a key-value map (field_code → value). For multi-step forms,\n`step_path` lists the step numbers on the submission's branch path for its current answers, and `is_last_step` says\nwhether the current step is the last one on that path, so the next action is completing rather than advancing."
       parameters: []
       responses:
         200:
@@ -1525,6 +1525,10 @@ paths:
                     status: draft
                     current_step: 1
                     progress_percentage: 0
+                    step_path:
+                      - 1
+                      - 2
+                    is_last_step: false
                     meta: null
                     created_at: '2026-04-08T00:00:00.000000Z'
                     values:
@@ -1546,6 +1550,16 @@ paths:
                       progress_percentage:
                         type: integer
                         example: 0
+                      step_path:
+                        type: array
+                        example:
+                          - 1
+                          - 2
+                        items:
+                          type: integer
+                      is_last_step:
+                        type: boolean
+                        example: false
                       meta:
                         type: string
                         example: null
@@ -1692,6 +1706,10 @@ paths:
                     status: draft
                     current_step: 1
                     progress_percentage: 0
+                    step_path:
+                      - 1
+                      - 2
+                    is_last_step: false
                     meta: null
                     created_at: '2026-04-08T00:00:00.000000Z'
                     values:
@@ -1712,6 +1730,16 @@ paths:
                       progress_percentage:
                         type: integer
                         example: 0
+                      step_path:
+                        type: array
+                        example:
+                          - 1
+                          - 2
+                        items:
+                          type: integer
+                      is_last_step:
+                        type: boolean
+                        example: false
                       meta:
                         type: string
                         example: null
@@ -2147,7 +2175,7 @@ paths:
     get:
       summary: 'Get submission details'
       operationId: getSubmissionDetails
-      description: 'Returns a submission with its current field values as a key-value map (field_code → value).'
+      description: "Returns a submission with its current field values as a key-value map (field_code → value). For multi-step forms,\n`step_path` lists the step numbers on the submission's branch path for its current answers, and `is_last_step` says\nwhether the current step is the last one on that path, so the next action is completing rather than advancing."
       parameters: []
       responses:
         200:
@@ -2162,6 +2190,10 @@ paths:
                     status: draft
                     current_step: 1
                     progress_percentage: 0
+                    step_path:
+                      - 1
+                      - 2
+                    is_last_step: false
                     meta: null
                     created_at: '2026-04-08T00:00:00.000000Z'
                     values:
@@ -2183,6 +2215,16 @@ paths:
                       progress_percentage:
                         type: integer
                         example: 0
+                      step_path:
+                        type: array
+                        example:
+                          - 1
+                          - 2
+                        items:
+                          type: integer
+                      is_last_step:
+                        type: boolean
+                        example: false
                       meta:
                         type: string
                         example: null
@@ -2475,6 +2517,10 @@ paths:
                     status: draft
                     current_step: 1
                     progress_percentage: 0
+                    step_path:
+                      - 1
+                      - 2
+                    is_last_step: false
                     meta: null
                     created_at: '2026-04-08T00:00:00.000000Z'
                     values:
@@ -2495,6 +2541,16 @@ paths:
                       progress_percentage:
                         type: integer
                         example: 0
+                      step_path:
+                        type: array
+                        example:
+                          - 1
+                          - 2
+                        items:
+                          type: integer
+                      is_last_step:
+                        type: boolean
+                        example: false
                       meta:
                         type: string
                         example: null

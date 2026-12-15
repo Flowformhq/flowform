@@ -190,3 +190,33 @@ test('MCP wizard submissions reject non-array data', function (mixed $data) {
     $this->postJson('/api/v1/mcp', $call)->assertOk()->assertJsonPath('result.isError', true);
     expect(Submission::count())->toBe(0);
 })->with([[null], ['scalar']]);
+
+test('submission details expose the projected step path and whether the current step is the last one', function () {
+    branchRule($this->details, $this->route, 'equals', 'short');
+    branchRule($this->finish, $this->route, 'equals', 'short');
+    $uuid = $this->postJson($this->base, ['form_uuid' => $this->form->uuid])->assertCreated()->json('data.uuid');
+    $url = "{$this->base}/{$uuid}";
+
+    $this->getJson($url)->assertOk()
+        ->assertJsonPath('data.step_path', [1, 3, 5, 7])
+        ->assertJsonPath('data.is_last_step', false);
+
+    $this->postJson("{$url}/values", ['values' => [['field_code' => 'route', 'value' => 'short']]])->assertOk()
+        ->assertJsonPath('data.step_path', [1, 5])
+        ->assertJsonPath('data.is_last_step', false);
+
+    $this->postJson("{$url}/advance")->assertOk()->assertJsonPath('current_step', 5);
+    $this->getJson($url)->assertOk()
+        ->assertJsonPath('data.step_path', [1, 5])
+        ->assertJsonPath('data.is_last_step', true);
+    $this->postJson("{$url}/advance")->assertUnprocessable();
+});
+
+test('submission details for a form without steps have an empty path on its last step', function () {
+    $form = Form::create(['name' => 'Single page', 'is_active' => true]);
+    $uuid = $this->postJson($this->base, ['form_uuid' => $form->uuid])->assertCreated()->json('data.uuid');
+
+    $this->getJson("{$this->base}/{$uuid}")->assertOk()
+        ->assertJsonPath('data.step_path', [])
+        ->assertJsonPath('data.is_last_step', true);
+});

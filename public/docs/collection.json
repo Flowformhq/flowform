@@ -638,7 +638,7 @@
                             }
                         ],
                         "body": null,
-                        "description": "Returns a submission with its current field values as a key-value map (field_code \u2192 value).",
+                        "description": "Returns a submission with its current field values as a key-value map (field_code \u2192 value). For multi-step forms,\n`step_path` lists the step numbers on the submission's branch path for its current answers, and `is_last_step` says\nwhether the current step is the last one on that path, so the next action is completing rather than advancing.",
                         "auth": {
                             "type": "noauth"
                         }
@@ -647,7 +647,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"values\":{\"email\":\"user@example.com\",\"name\":\"Alice\"}}}",
+                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"step_path\":[1,2],\"is_last_step\":false,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"values\":{\"email\":\"user@example.com\",\"name\":\"Alice\"}}}",
                             "name": "success"
                         },
                         {
@@ -751,7 +751,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"values\":{\"email\":\"user@example.com\"}}}",
+                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"step_path\":[1,2],\"is_last_step\":false,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"values\":{\"email\":\"user@example.com\"}}}",
                             "name": "success"
                         }
                     ]
@@ -1021,13 +1021,13 @@
                             }
                         ],
                         "body": null,
-                        "description": "Returns a submission with its current field values as a key-value map (field_code \u2192 value)."
+                        "description": "Returns a submission with its current field values as a key-value map (field_code \u2192 value). For multi-step forms,\n`step_path` lists the step numbers on the submission's branch path for its current answers, and `is_last_step` says\nwhether the current step is the last one on that path, so the next action is completing rather than advancing."
                     },
                     "response": [
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"values\":{\"email\":\"user@example.com\",\"name\":\"Alice\"}}}",
+                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"step_path\":[1,2],\"is_last_step\":false,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"values\":{\"email\":\"user@example.com\",\"name\":\"Alice\"}}}",
                             "name": "success"
                         },
                         {
@@ -1206,7 +1206,7 @@
                         {
                             "header": [],
                             "code": 200,
-                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"values\":{\"email\":\"user@example.com\"}}}",
+                            "body": "{\"data\":{\"uuid\":\"a1b2c3d4-e5f6-7890-abcd-ef1234567890\",\"status\":\"draft\",\"current_step\":1,\"progress_percentage\":0,\"step_path\":[1,2],\"is_last_step\":false,\"meta\":null,\"created_at\":\"2026-04-08T00:00:00.000000Z\",\"values\":{\"email\":\"user@example.com\"}}}",
                             "name": "success"
                         }
                     ]

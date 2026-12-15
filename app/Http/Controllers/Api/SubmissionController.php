@@ -139,13 +139,15 @@ class SubmissionController extends Controller
     /**
      * Get submission details
      *
-     * Returns a submission with its current field values as a key-value map (field_code → value).
+     * Returns a submission with its current field values as a key-value map (field_code → value). For multi-step forms,
+     * `step_path` lists the step numbers on the submission's branch path for its current answers, and `is_last_step` says
+     * whether the current step is the last one on that path, so the next action is completing rather than advancing.
      *
      * @authenticated
      *
      * @urlParam uuid string required The UUID of the submission. Example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
      *
-     * @response 200 scenario="success" {"data":{"uuid":"a1b2c3d4-e5f6-7890-abcd-ef1234567890","status":"draft","current_step":1,"progress_percentage":0,"meta":null,"created_at":"2026-04-08T00:00:00.000000Z","values":{"email":"user@example.com","name":"Alice"}}}
+     * @response 200 scenario="success" {"data":{"uuid":"a1b2c3d4-e5f6-7890-abcd-ef1234567890","status":"draft","current_step":1,"progress_percentage":0,"step_path":[1,2],"is_last_step":false,"meta":null,"created_at":"2026-04-08T00:00:00.000000Z","values":{"email":"user@example.com","name":"Alice"}}}
      * @response 404 scenario="not found" {"message":"Not Found"}
      */
     public function show(string $uuid, Request $request): SubmissionDetailResource
@@ -235,7 +237,7 @@ class SubmissionController extends Controller
      * @bodyParam values[].field_code string required The field code. Example: email
      * @bodyParam values[].value string The field value. Example: user@example.com
      *
-     * @response 200 scenario="success" {"data":{"uuid":"a1b2c3d4-e5f6-7890-abcd-ef1234567890","status":"draft","current_step":1,"progress_percentage":0,"meta":null,"created_at":"2026-04-08T00:00:00.000000Z","values":{"email":"user@example.com"}}}
+     * @response 200 scenario="success" {"data":{"uuid":"a1b2c3d4-e5f6-7890-abcd-ef1234567890","status":"draft","current_step":1,"progress_percentage":0,"step_path":[1,2],"is_last_step":false,"meta":null,"created_at":"2026-04-08T00:00:00.000000Z","values":{"email":"user@example.com"}}}
      */
     public function storeValues(string $uuid, Request $request): SubmissionDetailResource
     {
