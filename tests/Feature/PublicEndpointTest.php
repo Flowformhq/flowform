@@ -99,7 +99,7 @@ test('POST /f/{slug} returns JSON when no redirect URL is provided', function ()
         ->assertJsonStructure(['success', 'message', 'id']);
 });
 
-test('POST /api/v1/f/{slug} processes JSON AJAX submission returning 200 with UUID', function () {
+test('POST /api/v1/f/{slug} accepts a slug, access key, or UUID', function (string $identifier) {
     $form = Form::create([
         'name' => 'API Contact',
         'slug' => 'api-contact',
@@ -107,7 +107,7 @@ test('POST /api/v1/f/{slug} processes JSON AJAX submission returning 200 with UU
         'is_active' => true,
     ]);
 
-    $response = $this->postJson('/api/v1/f/api-contact', [
+    $response = $this->postJson('/api/v1/f/'.$form->{$identifier}, [
         'name' => 'API User',
         'email' => 'api@example.com',
         'budget' => '$5,000',
@@ -129,7 +129,7 @@ test('POST /api/v1/f/{slug} processes JSON AJAX submission returning 200 with UU
         'email' => 'api@example.com',
         'budget' => '$5,000',
     ]);
-});
+})->with(['slug', 'access_key', 'uuid']);
 
 test('POST /f/{slug} with Accept: application/json returns JSON response', function () {
     $form = Form::create([

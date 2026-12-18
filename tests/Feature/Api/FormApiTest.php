@@ -39,6 +39,12 @@ test('GET /api/v1/forms/{uuid} returns 404 for unknown uuid', function () {
         ->assertNotFound();
 });
 
+test('UUID-only form routes return 404 for an existing slug', function (string $suffix) {
+    Form::create(['name' => 'Contact Us', 'slug' => 'contact-us', 'is_active' => true]);
+
+    $this->getJson('/api/v1/forms/contact-us'.$suffix)->assertNotFound();
+})->with(['form' => '', 'schema' => '/schema']);
+
 test('GET /api/v1/forms/{slug}/by-slug returns a form by slug', function () {
     Form::create(['name' => 'Contact Us', 'slug' => 'contact-us', 'is_active' => true]);
 

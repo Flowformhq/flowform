@@ -63,11 +63,12 @@ class SocialLoginController
             return null;
         }
 
-        // The unique index is case-sensitive on SQLite, so several accounts can match; never guess between them.
-        $matches = User::whereRaw('lower(email) = ?', [$email])->get();
+        $candidates = User::whereRaw('lower(email) = ?', [$email])->get();
+        // A database collation can match more than case differences.
+        $matches = $candidates->filter(fn (User $candidate): bool => mb_strtolower($candidate->email) === $email);
         $user = $matches->firstWhere('email', $email) ?? ($matches->count() === 1 ? $matches->first() : null);
 
-        if ($matches->isNotEmpty() && ! $user) {
+        if ($candidates->isNotEmpty() && ! $user) {
             return null;
         }
 

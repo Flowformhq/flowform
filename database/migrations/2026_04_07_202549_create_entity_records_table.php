@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('entity_records', function (Blueprint $table) {
             $table->id();
             $table->foreignId('entity_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('submission_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('submission_id');
             $table->foreignId('parent_id')->nullable()->constrained('entity_records')->cascadeOnDelete();
             $table->timestamps();
 

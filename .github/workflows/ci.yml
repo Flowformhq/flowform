@@ -70,6 +70,73 @@ jobs:
           composer install --no-dev --prefer-dist --no-interaction --no-progress
           php artisan about
 
+  server-database:
+    name: Tests (${{ matrix.connection }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - connection: pgsql
+            image: postgres:17-alpine
+            port: '5432'
+            health-check: pg_isready -h 127.0.0.1 -U flowform_test -d flowform_test
+          - connection: mysql
+            image: mysql:8.4
+            port: '3306'
+            health-check: mysqladmin ping -h 127.0.0.1
+
+    services:
+      database:
+        image: ${{ matrix.image }}
+        env:
+          POSTGRES_DB: flowform_test
+          POSTGRES_USER: flowform_test
+          POSTGRES_PASSWORD: testpw
+          MYSQL_DATABASE: flowform_test
+          MYSQL_USER: flowform_test
+          MYSQL_PASSWORD: testpw
+          MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+        ports:
+          - '${{ matrix.port }}'
+        options: >-
+          --health-cmd="${{ matrix.health-check }}"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      FLOWFORM_TELEMETRY_ENABLED: 'false'
+      DB_CONNECTION: ${{ matrix.connection }}
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: flowform_test
+      DB_USERNAME: flowform_test
+      DB_PASSWORD: testpw
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_pgsql, pdo_mysql, pdo_sqlite, sqlite3, fileinfo, bcmath, zip, gd
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Setup environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run Pest test suite
+        env:
+          DB_PORT: ${{ job.services.database.ports[format('{0}', matrix.port)] }}
+        run: php -d memory_limit=1G vendor/bin/pest
+
   audit:
     name: Dependency Audit
     runs-on: ubuntu-latest

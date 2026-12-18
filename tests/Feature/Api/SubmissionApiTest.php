@@ -28,14 +28,35 @@ test('POST /api/v1/submissions requires authentication', function () {
         ->assertUnauthorized();
 });
 
-test('POST /api/v1/submissions returns 422 for unknown form_uuid', function () {
+test('POST /api/v1/submissions returns 422 for an invalid form_uuid', function (string $uuid) {
     $user = User::factory()->create();
 
     Sanctum::actingAs($user, ['*']);
 
-    $this->postJson('/api/v1/submissions', ['form_uuid' => 'does-not-exist'])
-        ->assertUnprocessable();
-});
+    $this->postJson('/api/v1/submissions', ['form_uuid' => $uuid])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['form_uuid']);
+})->with(['malformed' => 'does-not-exist', 'unknown' => '00000000-0000-0000-0000-000000000000']);
+
+test('submission routes return 404 for a malformed UUID', function (string $method, string $path) {
+    Sanctum::actingAs(User::factory()->create(), ['*']);
+
+    $this->json($method, '/api/v1/'.$path)->assertNotFound();
+})->with([
+    'form submissions' => ['GET', 'forms/not-a-uuid/submissions'],
+    'show' => ['GET', 'submissions/not-a-uuid'],
+    'conditions' => ['GET', 'submissions/not-a-uuid/conditions'],
+    'update' => ['PATCH', 'submissions/not-a-uuid'],
+    'values' => ['POST', 'submissions/not-a-uuid/values'],
+    'advance' => ['POST', 'submissions/not-a-uuid/advance'],
+    'retreat' => ['POST', 'submissions/not-a-uuid/retreat'],
+    'guest show' => ['GET', 'public/submissions/not-a-uuid'],
+    'guest update' => ['PATCH', 'public/submissions/not-a-uuid'],
+    'guest values' => ['POST', 'public/submissions/not-a-uuid/values'],
+    'guest advance' => ['POST', 'public/submissions/not-a-uuid/advance'],
+    'guest retreat' => ['POST', 'public/submissions/not-a-uuid/retreat'],
+    'guest conditions' => ['GET', 'public/submissions/not-a-uuid/conditions'],
+]);
 
 test('GET /api/v1/submissions/{uuid} returns submission with values map', function () {
     $user = User::factory()->create();
@@ -449,7 +470,9 @@ test('guest PATCH merges meta instead of replacing it and cannot reopen a draft'
     $this->patchJson("/api/v1/public/submissions/{$submission->uuid}", ['meta' => ['utm' => 'x']])->assertOk();
     $this->patchJson("/api/v1/public/submissions/{$submission->uuid}", ['meta' => null])->assertOk();
 
-    expect($submission->fresh()->meta)->toBe(['source' => 'landing', 'utm' => 'x']);
+    $meta = $submission->fresh()->meta;
+    ksort($meta);
+    expect($meta)->toBe(['source' => 'landing', 'utm' => 'x']);
 });
 
 test('guest multi-step happy path still works and the submission closes after completion', function () {

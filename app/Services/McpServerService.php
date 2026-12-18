@@ -441,6 +441,7 @@ class McpServerService
     protected function findVisibleForm(User $user, string $identifier): Builder
     {
         return $this->formsVisibleTo($user)
-            ->where(fn (Builder $query) => $query->where('uuid', $identifier)->orWhere('slug', $identifier));
+            ->where(fn (Builder $query) => $query->where('slug', $identifier)
+                ->when(Str::isUuid($identifier), fn (Builder $query) => $query->orWhere('uuid', $identifier)));
     }
 }

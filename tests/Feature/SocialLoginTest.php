@@ -215,7 +215,7 @@ test('when emails differ only in case, the exact lowercase account is linked', f
 
     $this->assertAuthenticatedAs($exact);
     expect(SocialAccount::sole()->user_id)->toBe($exact->id);
-});
+})->skip(fn () => DB::getDriverName() === 'mysql', 'MySQL\'s unique email index is case-insensitive.');
 
 test('ambiguous case-insensitive matches without an exact match are refused', function () {
     User::factory()->create(['email' => 'Ada@Example.com']);
@@ -227,4 +227,14 @@ test('ambiguous case-insensitive matches without an exact match are refused', fu
     $this->assertGuest();
     expect(User::count())->toBe(2)
         ->and(SocialAccount::count())->toBe(0);
+})->skip(fn () => DB::getDriverName() === 'mysql', 'MySQL\'s unique email index is case-insensitive.');
+
+test('social login does not link a verified email that only matches under the database collation', function () {
+    $user = User::factory()->create(['email' => 'résumé@example.com']);
+    fakeSocialiteUser('github', 'ext-accent', 'resume@example.com');
+
+    $this->get('/auth/github/callback')->assertRedirect();
+
+    expect(auth()->id())->not->toBe($user->id)
+        ->and($user->socialAccounts()->exists())->toBeFalse();
 });
